@@ -62,20 +62,20 @@ export default async function DashboardPage() {
           </p>
         </header>
 
+        <div className="mb-6">
+          <SyncButton />
+        </div>
+
         {serializedAccounts.length === 0 ? (
           <div className="bg-white rounded-lg shadow-sm p-12 text-center">
             <p className="text-gray-600 text-lg">
-              No accounts connected. Configure Akahu credentials to get started.
+              No accounts connected. Click Sync Now to import your bank accounts.
             </p>
           </div>
         ) : (
           <>
             <div className="mb-6">
               <BalanceSummary accounts={serializedAccounts} />
-            </div>
-
-            <div className="mb-6">
-              <SyncButton />
             </div>
 
             <AccountsGrid accounts={serializedAccounts} />
