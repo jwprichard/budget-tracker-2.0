@@ -96,37 +96,37 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BANK-01 | — | Pending |
-| BANK-02 | — | Pending |
-| BANK-03 | — | Pending |
-| BANK-04 | — | Pending |
-| BANK-05 | — | Pending |
-| TXNS-01 | — | Pending |
-| TXNS-02 | — | Pending |
-| TXNS-03 | — | Pending |
-| TXNS-04 | — | Pending |
-| TXNS-05 | — | Pending |
-| TXNS-06 | — | Pending |
-| TXNS-07 | — | Pending |
-| CATG-01 | — | Pending |
-| CATG-02 | — | Pending |
-| CATG-03 | — | Pending |
-| CATG-04 | — | Pending |
-| CATG-05 | — | Pending |
-| CATG-06 | — | Pending |
-| REPT-01 | — | Pending |
-| REPT-02 | — | Pending |
-| FNDN-01 | — | Pending |
-| FNDN-02 | — | Pending |
-| FNDN-03 | — | Pending |
-| FNDN-04 | — | Pending |
-| FNDN-05 | — | Pending |
+| FNDN-01 | Phase 1 | Pending |
+| FNDN-02 | Phase 1 | Pending |
+| FNDN-03 | Phase 1 | Pending |
+| FNDN-04 | Phase 1 | Pending |
+| FNDN-05 | Phase 1 | Pending |
+| BANK-01 | Phase 2 | Pending |
+| BANK-02 | Phase 2 | Pending |
+| BANK-03 | Phase 2 | Pending |
+| BANK-04 | Phase 2 | Pending |
+| BANK-05 | Phase 2 | Pending |
+| TXNS-01 | Phase 3 | Pending |
+| TXNS-02 | Phase 3 | Pending |
+| TXNS-03 | Phase 3 | Pending |
+| TXNS-04 | Phase 3 | Pending |
+| TXNS-05 | Phase 3 | Pending |
+| TXNS-06 | Phase 3 | Pending |
+| TXNS-07 | Phase 3 | Pending |
+| CATG-01 | Phase 4 | Pending |
+| CATG-02 | Phase 4 | Pending |
+| CATG-03 | Phase 4 | Pending |
+| CATG-04 | Phase 4 | Pending |
+| CATG-05 | Phase 4 | Pending |
+| CATG-06 | Phase 4 | Pending |
+| REPT-01 | Phase 5 | Pending |
+| REPT-02 | Phase 5 | Pending |
 
 **Coverage:**
 - v1 requirements: 25 total
-- Mapped to phases: 0
-- Unmapped: 25 ⚠️
+- Mapped to phases: 25
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-02-17*
-*Last updated: 2026-02-17 after initial definition*
+*Last updated: 2026-02-17 after roadmap creation*

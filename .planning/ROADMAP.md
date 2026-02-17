@@ -1,0 +1,111 @@
+# Roadmap: Budget Tracker
+
+## Overview
+
+This roadmap delivers a personal budget tracker that automatically imports bank transactions via Akahu and categorizes them with rules. The journey progresses from foundation (proper money handling, banking abstraction, immutable transactions) through transaction import and management, to categorization and reporting. Each phase builds on the previous, following architectural dependencies: foundation enables import, import enables categorization, categorization enables reporting. The result replaces manual spreadsheet tracking with automated data flow and clear spending visibility.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation** - Establish architecture patterns that prevent rewrites
+- [ ] **Phase 2: Banking Integration** - Connect to Akahu and sync transactions
+- [ ] **Phase 3: Transaction Management** - Display, search, and manage imported transactions
+- [ ] **Phase 4: Categorization** - Rules-based auto-categorization with manual override
+- [ ] **Phase 5: Reporting** - Monthly spending breakdown and insights
+
+## Phase Details
+
+### Phase 1: Foundation
+**Goal**: Establish core architecture patterns (banking abstraction, proper money handling, immutable transactions, simple auth) that prevent the three most common rewrite triggers
+**Depends on**: Nothing (first phase)
+**Requirements**: FNDN-01, FNDN-02, FNDN-03, FNDN-04, FNDN-05
+**Success Criteria** (what must be TRUE):
+  1. App starts via single Docker Compose command (docker-compose up)
+  2. Money amounts are stored as integer cents and displayed correctly with decimal precision
+  3. Banking provider abstraction exists (IBankingProvider interface with AkahuAdapter)
+  4. Single user can log in and access authenticated pages
+  5. Database schema supports immutable transactions with user overlay layer
+**Plans**: TBD
+
+Plans:
+- [ ] TBD during planning
+
+### Phase 2: Banking Integration
+**Goal**: Connect to Akahu using single-app mode (app token + user token), sync transactions from all accounts, display balances and sync status
+**Depends on**: Phase 1
+**Requirements**: BANK-01, BANK-02, BANK-03, BANK-04, BANK-05
+**Success Criteria** (what must be TRUE):
+  1. User configures Akahu credentials via environment variables (app token + user token)
+  2. App connects to Akahu and lists all user's connected bank accounts
+  3. App imports transactions from all accounts automatically on schedule
+  4. User sees current balance for each account
+  5. User sees last sync time and can manually trigger sync for any account
+**Plans**: TBD
+
+Plans:
+- [ ] TBD during planning
+
+### Phase 3: Transaction Management
+**Goal**: Display all imported transactions with search/filter, support manual entry, handle deduplication and transfer detection
+**Depends on**: Phase 2
+**Requirements**: TXNS-01, TXNS-02, TXNS-03, TXNS-04, TXNS-05, TXNS-06, TXNS-07
+**Success Criteria** (what must be TRUE):
+  1. User views list of all transactions across accounts with pagination
+  2. User searches transactions by merchant, amount, or date range
+  3. User filters transactions by account, category, or date
+  4. User manually adds a transaction (cash purchase, missing import)
+  5. User edits notes on any transaction
+  6. App prevents duplicate transactions during repeated syncs
+  7. App identifies transfers between user's own accounts and excludes from spending
+**Plans**: TBD
+
+Plans:
+- [ ] TBD during planning
+
+### Phase 4: Categorization
+**Goal**: Enable users to categorize transactions manually or via priority-ordered rules, with default category hierarchy for NZ users
+**Depends on**: Phase 3
+**Requirements**: CATG-01, CATG-02, CATG-03, CATG-04, CATG-05, CATG-06
+**Success Criteria** (what must be TRUE):
+  1. App provides default category hierarchy (income/expense with 10-15 top-level categories)
+  2. User assigns category to any transaction manually
+  3. User creates, edits, and archives custom categories
+  4. User defines categorization rules (if merchant contains X, assign category Y)
+  5. New transactions are auto-categorized by rules in priority order
+  6. User reorders rule priority to control which rule wins for ambiguous matches
+**Plans**: TBD
+
+Plans:
+- [ ] TBD during planning
+
+### Phase 5: Reporting
+**Goal**: Provide monthly spending breakdown by category and month-over-month comparison to answer "where is my money going"
+**Depends on**: Phase 4
+**Requirements**: REPT-01, REPT-02
+**Success Criteria** (what must be TRUE):
+  1. User views monthly spending breakdown by category (chart and table)
+  2. User compares current month spending to previous month
+  3. User filters reports by date range
+  4. Reports exclude transfers and only show categorized spending
+**Plans**: TBD
+
+Plans:
+- [ ] TBD during planning
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation | 0/? | Not started | - |
+| 2. Banking Integration | 0/? | Not started | - |
+| 3. Transaction Management | 0/? | Not started | - |
+| 4. Categorization | 0/? | Not started | - |
+| 5. Reporting | 0/? | Not started | - |
