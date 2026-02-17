@@ -1,0 +1,29 @@
+# Dependencies
+node_modules
+
+# Next.js
+.next
+out
+.next/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Testing
+coverage
+
+# Misc
+.DS_Store
+*.log
+
+# Docker
+docker/volumes/
+postgres_data/
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
