@@ -1,0 +1,102 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for future multi-user support
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  accounts  Account[]
+  createdAt DateTime  @default(now())
+}
+
+// Account model - represents a bank account synced from Akahu
+model Account {
+  id               String        @id @default(cuid())
+  externalId       String        // Akahu account ID
+  provider         String        @default("akahu")
+  userId           String        // Future multi-user support
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name             String        // User-friendly name (e.g., "ANZ Checking")
+  type             String        // checking, savings, credit
+  currency         String        @default("NZD")
+  balanceCents     BigInt?       // Current balance as integer cents
+  balanceUpdatedAt DateTime?
+  lastSyncAt       DateTime?
+  syncStatus       String        @default("pending") // pending, success, error
+  rawData          Json          @default("{}") // Full Akahu API response
+  transactions     Transaction[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@unique([externalId, provider])
+  @@index([userId])
+}
+
+// Transaction model - IMMUTABLE records from Akahu API
+// User modifications are stored in separate TransactionOverlay table
+model Transaction {
+  id          String               @id @default(cuid())
+  externalId  String               // Akahu transaction ID
+  accountId   String
+  account     Account              @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  date        DateTime             // Transaction date
+  amountCents BigInt               // Integer cents - positive = credit, negative = debit
+  currency    String               @default("NZD")
+  merchant    String               // Merchant name from Akahu
+  description String               // Transaction description
+  type        String               // debit, credit
+  status      String               // pending, posted
+  rawData     Json                 // Full Akahu API response for debugging
+  importedAt  DateTime             @default(now())
+  overlay     TransactionOverlay?  // User modifications stored separately
+
+  @@unique([externalId, accountId]) // Deduplication key
+  @@index([accountId, date])
+  @@index([date])
+}
+
+// TransactionOverlay model - USER MODIFICATIONS to transactions
+// Keeps original transaction data immutable for audit trail
+model TransactionOverlay {
+  transactionId String      @id
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  notes         String?     // User-added notes
+  categoryId    String?     // User-assigned category
+  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  isHidden      Boolean     @default(false) // Hide from main view (e.g., internal transfers)
+  isTransfer    Boolean     @default(false) // Mark as transfer between accounts
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([categoryId])
+}
+
+// Category model - for organizing transactions
+model Category {
+  id         String                @id @default(cuid())
+  name       String                // Category name (e.g., "Groceries")
+  type       String                // income, expense
+  icon       String?               // Icon identifier for UI
+  color      String?               // Color hex code for UI
+  isDefault  Boolean               @default(false) // Seed categories
+  isArchived Boolean               @default(false) // Soft delete
+  sortOrder  Int                   @default(0)     // Display order
+  parentId   String?               // For category hierarchy
+  parent     Category?             @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
+  children   Category[]            @relation("CategoryHierarchy")
+  overlays   TransactionOverlay[]
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  @@index([type, isArchived])
+}
