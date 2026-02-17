@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 1 of 5 (Foundation)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-17 — Roadmap created
+Plan: 0 of 3 in current phase
+Status: Planned — ready to execute
+Last activity: 2026-02-17 — Phase 1 planned (3 plans, 2 waves)
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -51,6 +51,11 @@ Recent decisions affecting current work:
 
 None yet.
 
+### Verification Notes
+
+- TransactionOverlay: keep isHidden + isTransfer flags (user approved)
+- Dedup: use externalId + accountId (user approved, more reliable than composite key)
+
 ### Blockers/Concerns
 
 None yet.
@@ -58,5 +63,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-17
-Stopped at: Roadmap and STATE.md created, ready for Phase 1 planning
+Stopped at: Phase 1 planned and verified, ready for execution
 Resume file: None
