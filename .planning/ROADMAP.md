@@ -30,10 +30,12 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Banking provider abstraction exists (IBankingProvider interface with AkahuAdapter)
   4. Single user can log in and access authenticated pages
   5. Database schema supports immutable transactions with user overlay layer
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] TBD during planning
+- [ ] 01-01-PLAN.md — Docker + Next.js Foundation (Wave 1)
+- [ ] 01-02-PLAN.md — Database Schema + Money Handling (Wave 2)
+- [ ] 01-03-PLAN.md — Banking Abstraction + Auth Scaffold (Wave 2)
 
 ### Phase 2: Banking Integration
 **Goal**: Connect to Akahu using single-app mode (app token + user token), sync transactions from all accounts, display balances and sync status
