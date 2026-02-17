@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-17)
 
 **Core value:** Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
-**Current focus:** Phase 1: Foundation
+**Current focus:** Phase 2: Banking Integration
 
 ## Current Position
 
-Phase: 1 of 5 (Foundation)
-Plan: 3 of 3 in current phase
+Phase: 2 of 5 (Banking Integration)
+Plan: 1 of 2 in current phase
 Status: In progress — executing plans
-Last activity: 2026-02-17 — Completed 01-03-PLAN.md (Banking provider abstraction & auth scaffolding)
+Last activity: 2026-02-18 — Completed 02-01-PLAN.md (Sync service backend)
 
-Progress: [█████████░] 100%
+Progress: [██░░░░░░░░] 50%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 156 min (2.6 hours)
-- Total execution time: 7.8 hours
+- Total plans completed: 4
+- Average duration: 118 min (2.0 hours)
+- Total execution time: 7.9 hours
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-foundation | 3 | 469 min | 156 min |
+| 02-banking-integration | 1 | 5 min | 5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (458 min), 01-02 (4 min), 01-03 (7 min)
-- Trend: Consistent acceleration after initial environment setup
+- Last 5 plans: 01-01 (458 min), 01-02 (4 min), 01-03 (7 min), 02-01 (5 min)
+- Trend: Consistent fast execution after initial environment setup
 
 *Updated after each plan completion*
 
@@ -58,6 +59,12 @@ Recent decisions affecting current work:
 - NextAuth v5 Credentials provider for v1 auto-login scaffolding (future multi-user) — 01-03
 - BigInt for money amounts in internal banking types (integer cents precision) — 01-03
 - Raw API responses preserved in rawData fields for debugging — 01-03
+- Async generator pattern for SSE streaming (yields progress events incrementally) — 02-01
+- Per-account error handling: failed accounts don't block others (partial failures) — 02-01
+- Initial sync fetches all available history using 2000-01-01 as start date — 02-01
+- Module-level mutex prevents concurrent syncs (single sync at a time) — 02-01
+- Exponential backoff for transient API failures (3 retries, 1s-4s delays) — 02-01
+- TypeScript target ES2020 required for BigInt literal support — 02-01
 
 ### Pending Todos
 
@@ -74,6 +81,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-17
-Stopped at: Completed 01-03-PLAN.md (Banking provider abstraction & auth scaffolding)
-Resume file: .planning/phases/01-foundation/01-03-SUMMARY.md
+Last session: 2026-02-18
+Stopped at: Completed 02-01-PLAN.md (Sync service backend)
+Resume file: .planning/phases/02-banking-integration/02-01-SUMMARY.md
