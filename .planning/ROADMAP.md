@@ -47,10 +47,11 @@ Plans:
   3. App imports transactions from all accounts automatically on schedule
   4. User sees current balance for each account
   5. User sees last sync time and can manually trigger sync for any account
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] TBD during planning
+- [ ] 02-01-PLAN.md — Sync service, scheduler, and API routes (Wave 1)
+- [ ] 02-02-PLAN.md — Accounts dashboard UI with sync controls (Wave 2)
 
 ### Phase 3: Transaction Management
 **Goal**: Display all imported transactions with search/filter, support manual entry, handle deduplication and transfer detection
@@ -107,7 +108,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/? | Not started | - |
-| 2. Banking Integration | 0/? | Not started | - |
+| 2. Banking Integration | 0/2 | Not started | - |
 | 3. Transaction Management | 0/? | Not started | - |
 | 4. Categorization | 0/? | Not started | - |
 | 5. Reporting | 0/? | Not started | - |
