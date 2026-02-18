@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 3 of 5 (Transaction Management)
-Plan: 3 of 3 in current phase
+Plan: 5 of 5 in current phase
 Status: Complete
-Last activity: 2026-02-18 — Completed 03-03-PLAN.md (Search, filtering, and transfer display UI)
+Last activity: 2026-02-18 — Completed 03-05-PLAN.md (Scroll UX fixes - filter bar and pinned headers)
 
-Progress: [█████████░] 100% (Phase 3 complete - 3 of 3 plans complete)
+Progress: [█████████░] 100% (Phase 3 complete - 5 of 5 plans complete including gap closure)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
-- Average duration: 73 min (1.2 hours)
-- Total execution time: 13.5 hours
+- Total plans completed: 13
+- Average duration: 64 min (1.1 hours)
+- Total execution time: 13.9 hours
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [█████████░] 100% (Phase 3 complete - 3 of 3 plans
 | 01-foundation | 3 | 469 min | 156 min |
 | 02-banking-integration | 2 | 309 min | 155 min |
 | 02.1-ui-ux-polish | 3 | 22 min | 7 min |
-| 03-transaction-management | 3 | 13 min | 4 min |
+| 03-transaction-management | 5 | 37 min | 7 min |
 
 **Recent Trend:**
-- Last 5 plans: 02.1-03 (17 min), 03-01 (4 min), 03-02 (3 min), 03-03 (6 min)
-- Trend: Efficient execution with established patterns and component libraries
+- Last 5 plans: 03-01 (4 min), 03-02 (3 min), 03-03 (6 min), 03-04 (22 min), 03-05 (2 min)
+- Trend: Efficient execution with established patterns, gap closure plans completed quickly
 
 *Updated after each plan completion*
 
@@ -99,11 +99,15 @@ Recent decisions affecting current work:
 - Account institution name extracted from rawData.connection.name field — 03-03
 - Filter controls use simple dropdowns/popovers (not complex filter panel) — 03-03
 - Date presets: 7d, thisMonth, lastMonth, 3months, plus custom range — 03-03
-- Virtualized list with estimated row sizes (48px headers, 96px rows, 360px expanded) — 03-02
+- Virtualized list with estimated row sizes (48px headers, 96px rows, 500px expanded to prevent clipping) — 03-02
 - Mercury-style relaxed card rows instead of dense table rows — 03-02
 - Always-editable notes field with 500ms debounce autosave plus on-blur save — 03-02
 - Color-coded amounts (emerald for income, red for expense, neutral for transfers) — 03-02
 - Inline expansion within virtualized list (dynamic row height) — 03-02
+- useScrollDirection accepts optional scrollContainerRef for non-window scroll events — 03-05
+- SearchFilterBar moved into TransactionList to access parentRef locally — 03-05
+- Pinned date header outside virtualizer with requestAnimationFrame throttled scroll handler — 03-05
+- Inline date headers keep visual styling but remove sticky positioning (ineffective in virtualizer) — 03-05
 
 ### Pending Todos
 
@@ -125,7 +129,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-18
-Stopped at: Completed 03-03-PLAN.md (Search, filtering, and transfer display UI - Phase 3 complete)
-Resume file: .planning/phases/03-transaction-management/03-03-SUMMARY.md
+Stopped at: Completed 03-05-PLAN.md (Scroll UX fixes - filter bar and pinned headers)
+Resume file: .planning/phases/03-transaction-management/03-05-SUMMARY.md
 
-**Phase 3 complete:** All 3 plans executed. Transaction management with backend data layer, virtualized list UI, and comprehensive search/filter functionality with URL persistence.
+**Phase 3 complete:** All 5 plans executed (3 original + 2 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, and scroll UX fixes for filter bar and date headers.
