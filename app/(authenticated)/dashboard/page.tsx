@@ -51,33 +51,33 @@ export default async function DashboardPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
-      <div className="max-w-7xl mx-auto">
-        <header className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-2">
-            Budget Tracker
-          </h1>
-          <p className="text-gray-600">
-            Track your spending across all bank accounts
+    <div className="p-6 md:p-8 lg:p-10">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Page header */}
+        <header>
+          <h1 className="text-2xl font-bold text-foreground">Dashboard</h1>
+          <p className="text-muted-foreground mt-1">
+            Overview of all your bank accounts and transactions
           </p>
         </header>
 
-        <div className="mb-6">
+        {/* Sync controls */}
+        <div className="flex justify-end">
           <SyncButton />
         </div>
 
         {serializedAccounts.length === 0 ? (
-          <div className="bg-white rounded-lg shadow-sm p-12 text-center">
-            <p className="text-gray-600 text-lg">
+          <div className="bg-surface rounded-xl border border-border p-12 text-center">
+            <p className="text-muted-foreground text-lg">
               No accounts connected. Click Sync Now to import your bank accounts.
             </p>
           </div>
         ) : (
           <>
-            <div className="mb-6">
-              <BalanceSummary accounts={serializedAccounts} />
-            </div>
+            {/* Hero balance summary */}
+            <BalanceSummary accounts={serializedAccounts} />
 
+            {/* Accounts grid */}
             <AccountsGrid accounts={serializedAccounts} />
           </>
         )}
