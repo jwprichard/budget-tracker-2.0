@@ -55,12 +55,14 @@ Plans:
 
 ### Phase 02.1: UI/UX Polish (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
+**Goal:** Transform Phase 2's working dashboard into a polished, professional UI with a reusable design system (design tokens, responsive navigation, dark/light mode, Mercury-inspired aesthetic)
 **Depends on:** Phase 2
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 02.1 to break down)
+- [ ] 02.1-01-PLAN.md — Tailwind CSS + design tokens + theme infrastructure (Wave 1)
+- [ ] 02.1-02-PLAN.md — App shell with sidebar navigation + mobile bottom tabs (Wave 2)
+- [ ] 02.1-03-PLAN.md — Dashboard component restyling + visual verification (Wave 3)
 
 ### Phase 3: Transaction Management
 **Goal**: Display all imported transactions with search/filter, support manual entry, handle deduplication and transfer detection
