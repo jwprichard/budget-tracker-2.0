@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 2.1 of 5 (UI/UX Polish)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-18 — Completed 02.1-01-PLAN.md (Design system foundation)
+Last activity: 2026-02-18 — Completed 02.1-02-PLAN.md (App shell with responsive navigation)
 
-Progress: [████░░░░░░] 33%
+Progress: [██████░░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 130 min (2.2 hours)
-- Total execution time: 12.8 hours
+- Total plans completed: 7
+- Average duration: 111 min (1.9 hours)
+- Total execution time: 12.9 hours
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [████░░░░░░] 33%
 |-------|-------|-------|----------|
 | 01-foundation | 3 | 469 min | 156 min |
 | 02-banking-integration | 2 | 309 min | 155 min |
-| 02.1-ui-ux-polish | 1 | 3 min | 3 min |
+| 02.1-ui-ux-polish | 2 | 5 min | 2.5 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (7 min), 02-01 (5 min), 02-02 (304 min), 02.1-01 (3 min)
+- Last 5 plans: 02-01 (5 min), 02-02 (304 min), 02.1-01 (3 min), 02.1-02 (2 min)
 - Trend: Configuration/foundation work completes quickly, UI implementation with verification takes longer
 
 *Updated after each plan completion*
@@ -76,6 +76,11 @@ Recent decisions affecting current work:
 - Teal (173 80% 40%) and emerald (160 84% 39%) as primary/secondary colors per user decision — 02.1-01
 - Light mode as default theme on first load (manual toggle, no system detection) — 02.1-01
 - disableTransitionOnChange prevents flash artifacts during theme switch — 02.1-01
+- Navigation locked to 4 page-level links: Dashboard, Transactions, Categories, Reports — 02.1-02
+- Desktop sidebar width: 64 (expanded) / 20 (collapsed) with smooth transition — 02.1-02
+- Mobile bottom tabs: clean 4-item layout, theme toggle placed elsewhere — 02.1-02
+- Sidebar collapse state managed locally in authenticated layout — 02.1-02
+- Active navigation highlights via pathname.startsWith() for consistent highlighting — 02.1-02
 
 ### Pending Todos
 
@@ -97,5 +102,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-18
-Stopped at: Completed 02.1-01-PLAN.md (Design system foundation)
-Resume file: .planning/phases/02.1-ui-ux-polish/02.1-01-SUMMARY.md
+Stopped at: Completed 02.1-02-PLAN.md (App shell with responsive navigation)
+Resume file: .planning/phases/02.1-ui-ux-polish/02.1-02-SUMMARY.md
