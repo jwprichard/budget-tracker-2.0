@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 03-transaction-management
 source: 03-01-SUMMARY.md, 03-02-SUMMARY.md, 03-03-SUMMARY.md
 started: 2026-02-18T12:00:00Z
@@ -89,9 +89,12 @@ skipped: 1
   reason: "User reported: Date headers not sticky — they scroll with the list instead of sticking to top"
   severity: cosmetic
   test: 1
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "CSS sticky positioning breaks inside TanStack Virtual — virtual items are absolutely positioned, which prevents sticky behavior"
+  artifacts:
+    - path: "app/(authenticated)/transactions/components/date-group-header.tsx"
+      issue: "sticky top-0 z-10 has no effect inside virtualizer's absolute positioning"
+  missing:
+    - "Custom sticky header implementation that tracks scroll position and renders pinned header outside virtualizer"
   debug_session: ""
 
 - truth: "Clicking a transaction row expands inline showing full details without being clipped, and the row morphs/transforms rather than duplicating content"
@@ -99,29 +102,47 @@ skipped: 1
   reason: "User reported: Bottom half of expanded area covered by next transaction (can't see notes). Also wants row to morph/transform in place rather than showing duplicate content below."
   severity: major
   test: 3
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "Two issues: (1) estimateSize returns 360px for expanded rows but actual content is ~500px+, causing clipping. (2) TransactionRow and TransactionDetail render as siblings — compact row stays visible while detail appends below, duplicating merchant/amount/date info."
+  artifacts:
+    - path: "app/(authenticated)/transactions/components/transaction-list.tsx"
+      issue: "estimateSize returns 360px for expanded rows (actual ~500px+); row and detail rendered as siblings"
+    - path: "app/(authenticated)/transactions/components/transaction-row.tsx"
+      issue: "Always renders compact view, no awareness of expanded state layout"
+    - path: "app/(authenticated)/transactions/components/transaction-detail.tsx"
+      issue: "Separate component duplicates info from compact row"
+  missing:
+    - "Unified component that morphs between compact/expanded layouts instead of rendering both"
+    - "Dynamic height measurement or correct estimateSize for expanded state"
   debug_session: ""
 
 - truth: "Selecting an account in the filter dropdown filters transactions to only that account"
-  status: failed
+  status: resolved
   reason: "User reported: fail, the account doesn't filter at all."
   severity: major
   test: 6
-  root_cause: ""
-  artifacts: []
+  root_cause: "Parameter name mismatch: frontend sends 'accountIds' but API route expected 'accounts'. Fixed in commit 67a719e."
+  artifacts:
+    - path: "app/api/transactions/route.ts"
+      issue: "Parameter name 'accounts' didn't match frontend 'accountIds'"
   missing: []
-  debug_session: ""
+  debug_session: ".planning/debug/resolved/account-filter-not-working.md"
 
 - truth: "Summary bar updates transaction count and totals when filters change"
   status: failed
   reason: "User reported: fail: don't update at all."
   severity: major
   test: 9
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "Summary is fetched server-side once with no filter params (page.tsx:38). SummaryBar receives static props. When client-side filters change and transactions re-fetch, summary is never re-fetched. Backend getTransactionSummary already supports filters but no client-side path calls it."
+  artifacts:
+    - path: "app/(authenticated)/transactions/page.tsx"
+      issue: "getTransactionSummary({}) called with empty params, result passed as static props"
+    - path: "app/(authenticated)/transactions/components/summary-bar.tsx"
+      issue: "Display-only component with no update mechanism"
+    - path: "app/(authenticated)/transactions/components/transaction-list.tsx"
+      issue: "Re-fetches transactions on filter change but not summary"
+  missing:
+    - "Include summary data in /api/transactions response or add separate summary endpoint"
+    - "SummaryBar needs to receive updated data when filters change"
   debug_session: ""
 
 - truth: "Search/filter bar hides on scroll down and reappears on scroll up"
@@ -129,7 +150,13 @@ skipped: 1
   reason: "User reported: Fail: Search and filters remain regardless of scrolling."
   severity: minor
   test: 10
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "useScrollDirection listens to window.scrollY but scrolling happens inside the virtualized container (overflow-auto div with parentRef). Window never fires scroll events because the page itself doesn't scroll."
+  artifacts:
+    - path: "src/lib/hooks/use-scroll-direction.ts"
+      issue: "Hardcoded to window scroll events, not the actual scrolling container"
+    - path: "app/(authenticated)/transactions/components/search-filter-bar.tsx"
+      issue: "Calls useScrollDirection() without passing scroll container ref"
+  missing:
+    - "useScrollDirection needs to accept optional scrollContainerRef param"
+    - "Transaction list's parentRef needs to be passed to search-filter-bar"
   debug_session: ""
