@@ -14,7 +14,7 @@ const querySchema = z.object({
   cursor: z.string().optional(),
   pageSize: z.coerce.number().min(1).max(100).optional(),
   search: z.string().optional(),
-  accounts: z.string().optional(), // Comma-separated account IDs
+  accountIds: z.string().optional(), // Comma-separated account IDs
   dateFrom: z.string().datetime().optional(),
   dateTo: z.string().datetime().optional(),
   transfersOnly: z.coerce.boolean().optional(),
@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       cursor: searchParams.get("cursor") || undefined,
       pageSize: searchParams.get("pageSize") || undefined,
       search: searchParams.get("search") || undefined,
-      accounts: searchParams.get("accounts") || undefined,
+      accountIds: searchParams.get("accountIds") || undefined,
       dateFrom: searchParams.get("dateFrom") || undefined,
       dateTo: searchParams.get("dateTo") || undefined,
       transfersOnly: searchParams.get("transfersOnly") || undefined,
@@ -43,8 +43,8 @@ export async function GET(request: NextRequest) {
     const validatedParams = querySchema.parse(rawParams);
 
     // Parse account IDs from comma-separated string
-    const accountIds = validatedParams.accounts
-      ? validatedParams.accounts.split(",").filter(Boolean)
+    const accountIds = validatedParams.accountIds
+      ? validatedParams.accountIds.split(",").filter(Boolean)
       : undefined;
 
     // Parse date strings to Date objects
