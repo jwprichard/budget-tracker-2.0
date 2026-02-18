@@ -1,0 +1,214 @@
+"use client";
+
+/**
+ * Transaction List Component
+ *
+ * Virtualized, date-grouped transaction list with infinite scroll.
+ * Uses TanStack Virtual for performance with large lists.
+ */
+
+import { useState, useRef, useEffect } from "react";
+import { useVirtualizer } from "@tanstack/react-virtual";
+import { startOfDay, isSameDay } from "date-fns";
+import type { TransactionWithDetails } from "@/src/services/transactions/transaction-types";
+import TransactionRow from "./transaction-row";
+import TransactionDetail from "./transaction-detail";
+import DateGroupHeader from "./date-group-header";
+import TransactionSkeleton from "./transaction-skeleton";
+import { Loader2 } from "lucide-react";
+
+type TransactionListProps = {
+  initialTransactions: TransactionWithDetails[];
+  hasMore: boolean;
+  summary: {
+    count: number;
+    totalInCents: number;
+    totalOutCents: number;
+  };
+};
+
+// Flattened row type for virtualizer
+type VirtualRow =
+  | { type: "header"; label: string; date: Date; id: string }
+  | { type: "transaction"; data: TransactionWithDetails; id: string };
+
+/**
+ * Group transactions by date
+ */
+function groupByDate(transactions: TransactionWithDetails[]): VirtualRow[] {
+  const rows: VirtualRow[] = [];
+  let lastDate: Date | null = null;
+
+  for (const transaction of transactions) {
+    const txDate = startOfDay(new Date(transaction.date));
+
+    // Add date header if date changed
+    if (!lastDate || !isSameDay(txDate, lastDate)) {
+      rows.push({
+        type: "header",
+        label: txDate.toISOString(),
+        date: txDate,
+        id: `header-${txDate.getTime()}`,
+      });
+      lastDate = txDate;
+    }
+
+    // Add transaction row
+    rows.push({
+      type: "transaction",
+      data: transaction,
+      id: transaction.id,
+    });
+  }
+
+  return rows;
+}
+
+export default function TransactionList({
+  initialTransactions,
+  hasMore: initialHasMore,
+  summary,
+}: TransactionListProps) {
+  const [transactions, setTransactions] = useState(initialTransactions);
+  const [hasMore, setHasMore] = useState(initialHasMore);
+  const [isLoading, setIsLoading] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const parentRef = useRef<HTMLDivElement>(null);
+
+  // Flatten transactions into virtual rows with headers
+  const virtualRows = groupByDate(transactions);
+
+  // Setup virtualizer
+  const virtualizer = useVirtualizer({
+    count: virtualRows.length,
+    getScrollElement: () => parentRef.current,
+    estimateSize: (index) => {
+      const row = virtualRows[index];
+      if (row.type === "header") return 48;
+      // Check if this transaction is expanded
+      if (row.type === "transaction" && expandedId === row.data.id) {
+        return 360; // Expanded height
+      }
+      return 96; // Normal transaction row height
+    },
+    overscan: 10,
+  });
+
+  // Infinite scroll: load more when near bottom
+  useEffect(() => {
+    const items = virtualizer.getVirtualItems();
+    if (items.length === 0) return;
+
+    const lastItem = items[items.length - 1];
+    const shouldLoad =
+      lastItem.index >= virtualRows.length - 5 && hasMore && !isLoading;
+
+    if (shouldLoad) {
+      loadMore();
+    }
+  }, [virtualizer.getVirtualItems(), hasMore, isLoading, virtualRows.length]);
+
+  // Recalculate sizes when expanded state changes
+  useEffect(() => {
+    virtualizer.measure();
+  }, [expandedId]);
+
+  /**
+   * Load more transactions via API
+   */
+  async function loadMore() {
+    if (!hasMore || isLoading) return;
+
+    setIsLoading(true);
+    try {
+      const lastTransaction = transactions[transactions.length - 1];
+      const cursor = lastTransaction?.id;
+
+      const response = await fetch(
+        `/api/transactions?cursor=${encodeURIComponent(cursor)}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to load transactions");
+      }
+
+      const data = await response.json();
+
+      setTransactions((prev) => [...prev, ...data.transactions]);
+      setHasMore(data.hasMore);
+    } catch (error) {
+      console.error("Error loading more transactions:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  /**
+   * Toggle expanded state
+   */
+  function toggleExpanded(transactionId: string) {
+    setExpandedId((prev) => (prev === transactionId ? null : transactionId));
+  }
+
+  // Show skeleton during initial load
+  if (transactions.length === 0 && isLoading) {
+    return <TransactionSkeleton />;
+  }
+
+  return (
+    <div
+      ref={parentRef}
+      className="h-[calc(100vh-200px)] overflow-auto"
+      style={{ contain: "strict" }}
+    >
+      <div
+        style={{
+          height: `${virtualizer.getTotalSize()}px`,
+          width: "100%",
+          position: "relative",
+        }}
+      >
+        {virtualizer.getVirtualItems().map((virtualItem) => {
+          const row = virtualRows[virtualItem.index];
+
+          return (
+            <div
+              key={virtualItem.key}
+              style={{
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: `${virtualItem.size}px`,
+                transform: `translateY(${virtualItem.start}px)`,
+              }}
+            >
+              {row.type === "header" ? (
+                <DateGroupHeader date={row.date} />
+              ) : (
+                <div>
+                  <TransactionRow
+                    transaction={row.data}
+                    isExpanded={expandedId === row.data.id}
+                    onClick={() => toggleExpanded(row.data.id)}
+                  />
+                  {expandedId === row.data.id && (
+                    <TransactionDetail transaction={row.data} />
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Loading indicator at bottom */}
+      {isLoading && (
+        <div className="flex justify-center py-4">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </div>
+      )}
+    </div>
+  );
+}
