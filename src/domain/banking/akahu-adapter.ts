@@ -74,7 +74,7 @@ export class AkahuAdapter implements IBankingProvider {
         externalId: transaction._id,
         accountId: accountId, // Internal account ID (same as externalId in v1)
         date: new Date(transaction.date),
-        amountCents: BigInt(Math.round(Math.abs(amount) * 100)), // Always positive, sign in type
+        amountCents: BigInt(Math.round(amount * 100)), // Preserve sign: positive = credit, negative = debit
         currency: "NZD", // Akahu v2.4.0 doesn't expose currency on transactions
         merchant: transaction.description || "Unknown", // Akahu v2.4.0 doesn't expose merchant separately
         description: transaction.description || "",
