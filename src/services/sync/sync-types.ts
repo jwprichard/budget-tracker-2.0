@@ -11,7 +11,10 @@
  */
 export interface SyncProgress {
   /** Current phase of the sync process */
-  phase: "accounts" | "transactions" | "complete" | "error";
+  phase: "accounts" | "transactions" | "transfers" | "complete" | "error";
+
+  /** Progress message for UI (optional, for transfers phase) */
+  message?: string;
 
   /** Account being synced (for transaction phase) */
   accountId?: string;

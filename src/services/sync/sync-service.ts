@@ -15,6 +15,7 @@ import { backOff } from "exponential-backoff";
 import { AkahuAdapter } from "@/src/domain/banking/akahu-adapter";
 import { getAkahuClient, getUserToken } from "@/src/lib/akahu/client";
 import { prisma } from "@/src/lib/db";
+import { applyTransferDetection } from "@/src/services/transfers/transfer-detector";
 import type { SyncProgress, SyncResult } from "./sync-types";
 
 /**
@@ -171,7 +172,20 @@ export async function* syncAllAccounts(): AsyncGenerator<SyncProgress> {
         let imported = 0;
         let skipped = 0;
 
+        // Pre-fetch existing transaction external IDs for this account (for dedup tracking)
+        const existingExternalIds = new Set(
+          (
+            await prisma.transaction.findMany({
+              where: { accountId: dbAccount.id },
+              select: { externalId: true },
+            })
+          ).map((tx) => tx.externalId)
+        );
+
         for (const transaction of transactions) {
+          // Check if this is a duplicate
+          const isDuplicate = existingExternalIds.has(transaction.externalId);
+
           const upsertResult = await prisma.transaction.upsert({
             where: {
               externalId_accountId: {
@@ -194,15 +208,31 @@ export async function* syncAllAccounts(): AsyncGenerator<SyncProgress> {
             },
           });
 
-          // Track whether transaction was newly created or already existed
-          // (Prisma doesn't expose this directly, so we count all as imported for now)
-          imported++;
+          // Track import vs skip
+          if (isDuplicate) {
+            skipped++;
+            // Log duplicate skip event
+            await prisma.syncLog.create({
+              data: {
+                event: "duplicate_skipped",
+                accountId: dbAccount.id,
+                details: {
+                  externalId: transaction.externalId,
+                  merchant: transaction.merchant,
+                  date: transaction.date.toISOString(),
+                },
+              },
+            });
+          } else {
+            imported++;
+            // Add to existing set for subsequent checks in this batch
+            existingExternalIds.add(transaction.externalId);
+          }
         }
 
-        // Estimate skipped: if we got fewer new transactions than expected,
-        // some were likely duplicates. This is approximate since Prisma
-        // doesn't distinguish upsert create vs update in return value.
+        // Update result with actual counts
         result.transactionsImported += imported;
+        result.transactionsSkipped += skipped;
 
         // Yield progress: transactions imported
         yield {
@@ -259,7 +289,20 @@ export async function* syncAllAccounts(): AsyncGenerator<SyncProgress> {
       }
     }
 
-    // === PHASE 3: Complete ===
+    // === PHASE 3: Transfer Detection ===
+    yield { phase: "transfers", message: "Detecting transfers..." };
+
+    // Reuse defaultUser from earlier (already fetched)
+    if (defaultUser) {
+      try {
+        await applyTransferDetection(defaultUser.id);
+      } catch (error) {
+        // Log transfer detection error but don't fail the sync
+        console.error("Transfer detection error:", error);
+      }
+    }
+
+    // === PHASE 4: Complete ===
     result.completedAt = new Date();
     result.success = result.errors.length === 0;
 
