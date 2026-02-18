@@ -81,6 +81,10 @@ None yet.
 - TransactionOverlay: keep isHidden + isTransfer flags (user approved)
 - Dedup: use externalId + accountId (user approved, more reliable than composite key)
 
+### Roadmap Evolution
+
+- Phase 2.1 inserted after Phase 2: UI/UX Polish (URGENT)
+
 ### Blockers/Concerns
 
 None yet.

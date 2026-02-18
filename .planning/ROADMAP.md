@@ -53,6 +53,15 @@ Plans:
 - [ ] 02-01-PLAN.md — Sync service, scheduler, and API routes (Wave 1)
 - [ ] 02-02-PLAN.md — Accounts dashboard UI with sync controls (Wave 2)
 
+### Phase 02.1: UI/UX Polish (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Depends on:** Phase 2
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 02.1 to break down)
+
 ### Phase 3: Transaction Management
 **Goal**: Display all imported transactions with search/filter, support manual entry, handle deduplication and transfer detection
 **Depends on**: Phase 2
