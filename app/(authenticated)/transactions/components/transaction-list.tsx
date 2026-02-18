@@ -82,6 +82,7 @@ export default function TransactionList({
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [isLoading, setIsLoading] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [pinnedDate, setPinnedDate] = useState<Date | null>(null);
 
   const parentRef = useRef<HTMLDivElement>(null);
   const { filters } = useTransactionFilters();
@@ -155,6 +156,46 @@ export default function TransactionList({
     virtualizer.measure();
   }, [expandedId]);
 
+  // Update pinned date header based on scroll position
+  useEffect(() => {
+    const element = parentRef.current;
+    if (!element) return;
+
+    let rafId: number | null = null;
+
+    const handleScroll = () => {
+      if (rafId !== null) return;
+
+      rafId = requestAnimationFrame(() => {
+        const visibleItems = virtualizer.getVirtualItems();
+        if (visibleItems.length > 0) {
+          const firstVisibleIndex = visibleItems[0].index;
+
+          // Scan backward from first visible item to find nearest header
+          for (let i = firstVisibleIndex; i >= 0; i--) {
+            if (virtualRows[i].type === "header") {
+              setPinnedDate(virtualRows[i].date);
+              break;
+            }
+          }
+        }
+        rafId = null;
+      });
+    };
+
+    element.addEventListener("scroll", handleScroll, { passive: true });
+
+    // Initialize pinned date on mount
+    handleScroll();
+
+    return () => {
+      element.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+    };
+  }, [virtualizer, virtualRows]);
+
   /**
    * Load more transactions via API
    */
@@ -210,6 +251,11 @@ export default function TransactionList({
   return (
     <div className="flex flex-col h-full">
       <SearchFilterBar accounts={accounts} scrollContainerRef={parentRef} />
+      {pinnedDate && (
+        <div className="sticky top-0 z-20">
+          <DateGroupHeader date={pinnedDate} />
+        </div>
+      )}
       <div
         ref={parentRef}
         className="flex-1 overflow-auto"
