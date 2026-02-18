@@ -1,3 +1,64 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    /* Light mode design tokens */
+    --background: 210 20% 98%;
+    --foreground: 210 11% 15%;
+    --surface: 0 0% 100%;
+    --surface-alt: 210 20% 96%;
+    --border: 214 20% 88%;
+    --primary: 173 80% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 160 84% 39%;
+    --muted: 210 16% 93%;
+    --muted-foreground: 210 10% 45%;
+    --accent: 173 60% 50%;
+    --accent-foreground: 210 11% 15%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --ring: 173 80% 40%;
+  }
+
+  .dark {
+    /* Dark mode design tokens */
+    --background: 224 10% 6%;
+    --foreground: 210 20% 98%;
+    --surface: 224 10% 10%;
+    --surface-alt: 224 10% 14%;
+    --border: 224 10% 20%;
+    --primary: 173 70% 50%;
+    --primary-foreground: 224 10% 6%;
+    --secondary: 160 70% 45%;
+    --muted: 224 10% 16%;
+    --muted-foreground: 210 10% 65%;
+    --accent: 173 60% 55%;
+    --accent-foreground: 210 20% 98%;
+    --destructive: 0 72% 65%;
+    --destructive-foreground: 210 20% 98%;
+    --ring: 173 70% 50%;
+  }
+
+  * {
+    @apply border-border transition-colors duration-200;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      @apply transition-none;
+    }
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .financial-number {
+    @apply tabular-nums;
+    font-variant-numeric: tabular-nums;
+  }
+}
