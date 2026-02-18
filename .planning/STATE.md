@@ -5,22 +5,22 @@
 See: .planning/PROJECT.md (updated 2026-02-17)
 
 **Core value:** Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
-**Current focus:** Phase 2: Banking Integration
+**Current focus:** Phase 2.1: UI/UX Polish
 
 ## Current Position
 
-Phase: 2 of 5 (Banking Integration)
-Plan: 2 of 2 in current phase
-Status: Phase complete — ready for verification
-Last activity: 2026-02-18 — Completed 02-02-PLAN.md (Dashboard UI with sync controls)
+Phase: 2.1 of 5 (UI/UX Polish)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-02-18 — Completed 02.1-01-PLAN.md (Design system foundation)
 
-Progress: [████░░░░░░] 100%
+Progress: [████░░░░░░] 33%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 154 min (2.6 hours)
+- Total plans completed: 6
+- Average duration: 130 min (2.2 hours)
 - Total execution time: 12.8 hours
 
 **By Phase:**
@@ -29,10 +29,11 @@ Progress: [████░░░░░░] 100%
 |-------|-------|-------|----------|
 | 01-foundation | 3 | 469 min | 156 min |
 | 02-banking-integration | 2 | 309 min | 155 min |
+| 02.1-ui-ux-polish | 1 | 3 min | 3 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (4 min), 01-03 (7 min), 02-01 (5 min), 02-02 (304 min)
-- Trend: Mixed - quick API routes, longer UI implementation with checkpoint verification
+- Last 5 plans: 01-03 (7 min), 02-01 (5 min), 02-02 (304 min), 02.1-01 (3 min)
+- Trend: Configuration/foundation work completes quickly, UI implementation with verification takes longer
 
 *Updated after each plan completion*
 
@@ -71,6 +72,10 @@ Recent decisions affecting current work:
 - Empty state shows Sync Now button for first-time sync — 02-02
 - Alpine Linux requires musl binary target for Prisma — 02-02
 - Prisma DB push runs automatically on dev container startup — 02-02
+- Tailwind CSS v3 instead of v4 (v3 provides stable config format required by plan) — 02.1-01
+- Teal (173 80% 40%) and emerald (160 84% 39%) as primary/secondary colors per user decision — 02.1-01
+- Light mode as default theme on first load (manual toggle, no system detection) — 02.1-01
+- disableTransitionOnChange prevents flash artifacts during theme switch — 02.1-01
 
 ### Pending Todos
 
@@ -92,5 +97,5 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-18
-Stopped at: Completed 02-02-PLAN.md (Dashboard UI with sync controls)
-Resume file: .planning/phases/02-banking-integration/02-02-SUMMARY.md
+Stopped at: Completed 02.1-01-PLAN.md (Design system foundation)
+Resume file: .planning/phases/02.1-ui-ux-polish/02.1-01-SUMMARY.md
