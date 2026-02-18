@@ -69,17 +69,19 @@ model Transaction {
 // TransactionOverlay model - USER MODIFICATIONS to transactions
 // Keeps original transaction data immutable for audit trail
 model TransactionOverlay {
-  transactionId String      @id
-  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
-  notes         String?     // User-added notes
-  categoryId    String?     // User-assigned category
-  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  isHidden      Boolean     @default(false) // Hide from main view (e.g., internal transfers)
-  isTransfer    Boolean     @default(false) // Mark as transfer between accounts
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  transactionId   String      @id
+  transaction     Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  notes           String?     // User-added notes
+  categoryId      String?     // User-assigned category
+  category        Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  isHidden        Boolean     @default(false) // Hide from main view (e.g., internal transfers)
+  isTransfer      Boolean     @default(false) // Mark as transfer between accounts
+  transferMatchId String?     // Links to the matched transaction's ID for transfer pairs
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
 
   @@index([categoryId])
+  @@index([isTransfer])
 }
 
 // Category model - for organizing transactions
@@ -100,4 +102,15 @@ model Category {
   updatedAt  DateTime              @updatedAt
 
   @@index([type, isArchived])
+}
+
+// SyncLog model - tracks sync events and deduplication
+model SyncLog {
+  id        String   @id @default(cuid())
+  event     String   // "duplicate_skipped", "sync_started", "sync_completed"
+  accountId String?
+  details   Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([event, createdAt])
 }
