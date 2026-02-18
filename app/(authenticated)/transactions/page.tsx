@@ -1,6 +1,5 @@
 import { getTransactions, getTransactionSummary } from "@/src/services/transactions/transaction-query-service";
 import TransactionList from "./components/transaction-list";
-import { SearchFilterBar } from "./components/search-filter-bar";
 import { SummaryBar } from "./components/summary-bar";
 import { TransferConfirmBanner } from "./components/transfer-confirm-banner";
 import SyncButton from "../dashboard/components/sync-button";
@@ -78,9 +77,6 @@ export default async function TransactionsPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Search and filter bar */}
-      <SearchFilterBar accounts={accounts} />
-
       {/* Summary bar */}
       <SummaryBar
         count={serializedSummary.count}
@@ -104,11 +100,12 @@ export default async function TransactionsPage() {
               <SyncButton />
             </div>
           ) : (
-            /* Transaction list */
+            /* Transaction list (includes search/filter bar) */
             <TransactionList
               initialTransactions={serializedTransactions}
               hasMore={hasMore}
               summary={serializedSummary}
+              accounts={accounts}
             />
           )}
         </div>

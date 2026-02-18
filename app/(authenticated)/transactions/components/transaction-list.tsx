@@ -12,11 +12,17 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { startOfDay, isSameDay } from "date-fns";
 import type { TransactionWithDetails } from "@/src/services/transactions/transaction-types";
 import TransactionRow from "./transaction-row";
-import TransactionDetail from "./transaction-detail";
 import DateGroupHeader from "./date-group-header";
 import TransactionSkeleton from "./transaction-skeleton";
 import { Loader2 } from "lucide-react";
 import { useTransactionFilters } from "@/src/lib/hooks/use-transaction-filters";
+import { SearchFilterBar } from "./search-filter-bar";
+
+type Account = {
+  id: string;
+  name: string;
+  institutionName: string;
+};
 
 type TransactionListProps = {
   initialTransactions: TransactionWithDetails[];
@@ -26,6 +32,7 @@ type TransactionListProps = {
     totalInCents: number;
     totalOutCents: number;
   };
+  accounts: Account[];
 };
 
 // Flattened row type for virtualizer
@@ -69,6 +76,7 @@ export default function TransactionList({
   initialTransactions,
   hasMore: initialHasMore,
   summary,
+  accounts,
 }: TransactionListProps) {
   const [transactions, setTransactions] = useState(initialTransactions);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -121,7 +129,7 @@ export default function TransactionList({
       if (row.type === "header") return 48;
       // Check if this transaction is expanded
       if (row.type === "transaction" && expandedId === row.data.id) {
-        return 360; // Expanded height
+        return 500; // Expanded height (increased from 360 to prevent clipping)
       }
       return 96; // Normal transaction row height
     },
@@ -200,11 +208,13 @@ export default function TransactionList({
   }
 
   return (
-    <div
-      ref={parentRef}
-      className="h-[calc(100vh-200px)] overflow-auto"
-      style={{ contain: "strict" }}
-    >
+    <div className="flex flex-col h-full">
+      <SearchFilterBar accounts={accounts} scrollContainerRef={parentRef} />
+      <div
+        ref={parentRef}
+        className="flex-1 overflow-auto"
+        style={{ contain: "strict" }}
+      >
       <div
         style={{
           height: `${virtualizer.getTotalSize()}px`,
@@ -218,28 +228,24 @@ export default function TransactionList({
           return (
             <div
               key={virtualItem.key}
+              data-index={virtualItem.index}
+              ref={virtualizer.measureElement}
               style={{
                 position: "absolute",
                 top: 0,
                 left: 0,
                 width: "100%",
-                height: `${virtualItem.size}px`,
                 transform: `translateY(${virtualItem.start}px)`,
               }}
             >
               {row.type === "header" ? (
                 <DateGroupHeader date={row.date} />
               ) : (
-                <div>
-                  <TransactionRow
-                    transaction={row.data}
-                    isExpanded={expandedId === row.data.id}
-                    onClick={() => toggleExpanded(row.data.id)}
-                  />
-                  {expandedId === row.data.id && (
-                    <TransactionDetail transaction={row.data} />
-                  )}
-                </div>
+                <TransactionRow
+                  transaction={row.data}
+                  isExpanded={expandedId === row.data.id}
+                  onClick={() => toggleExpanded(row.data.id)}
+                />
               )}
             </div>
           );
@@ -252,6 +258,7 @@ export default function TransactionList({
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       )}
+      </div>
     </div>
   );
 }

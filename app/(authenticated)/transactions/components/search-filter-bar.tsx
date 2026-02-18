@@ -14,12 +14,13 @@ type Account = {
 
 type SearchFilterBarProps = {
   accounts: Account[];
+  scrollContainerRef?: React.RefObject<HTMLElement | null>;
 };
 
-export function SearchFilterBar({ accounts }: SearchFilterBarProps) {
+export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBarProps) {
   const { filters, setFilters, clearFilters, hasActiveFilters } =
     useTransactionFilters();
-  const scrollDirection = useScrollDirection();
+  const scrollDirection = useScrollDirection(scrollContainerRef);
 
   const isVisible = scrollDirection === "up";
 
