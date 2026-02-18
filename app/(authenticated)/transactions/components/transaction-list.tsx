@@ -17,6 +17,7 @@ import TransactionSkeleton from "./transaction-skeleton";
 import { Loader2 } from "lucide-react";
 import { useTransactionFilters } from "@/src/lib/hooks/use-transaction-filters";
 import { SearchFilterBar } from "./search-filter-bar";
+import { SummaryBar } from "./summary-bar";
 
 type Account = {
   id: string;
@@ -83,6 +84,7 @@ export default function TransactionList({
   const [isLoading, setIsLoading] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [pinnedDate, setPinnedDate] = useState<Date | null>(null);
+  const [currentSummary, setCurrentSummary] = useState(summary);
 
   const parentRef = useRef<HTMLDivElement>(null);
   const { filters } = useTransactionFilters();
@@ -108,6 +110,11 @@ export default function TransactionList({
         setTransactions(data.transactions);
         setHasMore(data.hasMore);
         setExpandedId(null); // Collapse expanded transaction on filter change
+
+        // Update summary if included in response
+        if (data.summary) {
+          setCurrentSummary(data.summary);
+        }
       } catch (error) {
         console.error("Error fetching filtered transactions:", error);
       } finally {
@@ -252,6 +259,11 @@ export default function TransactionList({
   return (
     <div className="flex flex-col h-full">
       <SearchFilterBar accounts={accounts} scrollContainerRef={parentRef} />
+      <SummaryBar
+        count={currentSummary.count}
+        totalInCents={currentSummary.totalInCents}
+        totalOutCents={currentSummary.totalOutCents}
+      />
       {pinnedDate && (
         <div className="sticky top-0 z-20">
           <DateGroupHeader date={pinnedDate} />

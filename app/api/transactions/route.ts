@@ -6,7 +6,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { getTransactions } from "@/src/services/transactions/transaction-query-service";
+import { getTransactions, getTransactionSummary } from "@/src/services/transactions/transaction-query-service";
 import { serializeBigInt } from "@/src/lib/json";
 
 // Query parameter validation schema
@@ -66,8 +66,30 @@ export async function GET(request: NextRequest) {
       transfersOnly: validatedParams.transfersOnly,
     });
 
+    // Fetch summary with same filters (only on initial fetch, not pagination)
+    let summary = null;
+    if (!validatedParams.cursor) {
+      summary = await getTransactionSummary({
+        search: validatedParams.search,
+        accountIds,
+        dateFrom,
+        dateTo,
+        transfersOnly: validatedParams.transfersOnly,
+      });
+    }
+
+    // Combine results
+    const response = {
+      ...result,
+      summary: summary ? {
+        count: summary.count,
+        totalInCents: Number(summary.totalInCents),
+        totalOutCents: Number(summary.totalOutCents),
+      } : undefined,
+    };
+
     // Serialize BigInt values to strings
-    const serialized = serializeBigInt(result);
+    const serialized = serializeBigInt(response);
 
     return new NextResponse(serialized, {
       status: 200,

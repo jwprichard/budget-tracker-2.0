@@ -1,6 +1,5 @@
 import { getTransactions, getTransactionSummary } from "@/src/services/transactions/transaction-query-service";
 import TransactionList from "./components/transaction-list";
-import { SummaryBar } from "./components/summary-bar";
 import { TransferConfirmBanner } from "./components/transfer-confirm-banner";
 import SyncButton from "../dashboard/components/sync-button";
 import { prisma } from "@/src/lib/db";
@@ -77,13 +76,6 @@ export default async function TransactionsPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Summary bar */}
-      <SummaryBar
-        count={serializedSummary.count}
-        totalInCents={serializedSummary.totalInCents}
-        totalOutCents={serializedSummary.totalOutCents}
-      />
-
       <div className="flex-1 overflow-auto p-6 md:p-8 lg:p-10">
         <div className="max-w-7xl mx-auto space-y-6">
           {/* Transfer confirmation banner */}
@@ -100,7 +92,7 @@ export default async function TransactionsPage() {
               <SyncButton />
             </div>
           ) : (
-            /* Transaction list (includes search/filter bar) */
+            /* Transaction list (includes search/filter bar and summary bar) */
             <TransactionList
               initialTransactions={serializedTransactions}
               hasMore={hasMore}
