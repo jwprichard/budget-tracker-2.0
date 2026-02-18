@@ -29,9 +29,9 @@
     --surface: 224 10% 10%;
     --surface-alt: 224 10% 14%;
     --border: 224 10% 20%;
-    --primary: 173 70% 50%;
-    --primary-foreground: 224 10% 6%;
-    --secondary: 160 70% 45%;
+    --primary: 173 75% 35%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 160 75% 30%;
     --muted: 224 10% 16%;
     --muted-foreground: 210 10% 65%;
     --accent: 173 60% 55%;

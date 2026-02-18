@@ -71,7 +71,7 @@ export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className={cn('border-t border-border p-4', collapsed && 'flex justify-center')}>
+      <div className={cn('border-t border-border p-4 pb-14', collapsed && 'flex justify-center')}>
         <ThemeToggle />
       </div>
     </aside>
