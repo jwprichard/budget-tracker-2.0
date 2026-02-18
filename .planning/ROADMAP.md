@@ -65,21 +65,25 @@ Plans:
 - [ ] 02.1-03-PLAN.md — Dashboard component restyling + visual verification (Wave 3)
 
 ### Phase 3: Transaction Management
-**Goal**: Display all imported transactions with search/filter, support manual entry, handle deduplication and transfer detection
+**Goal**: Display all imported transactions with search/filter, note editing, deduplication logging, and transfer detection with confidence scoring
 **Depends on**: Phase 2
-**Requirements**: TXNS-01, TXNS-02, TXNS-03, TXNS-04, TXNS-05, TXNS-06, TXNS-07
+**Requirements**: TXNS-01, TXNS-02, TXNS-03, TXNS-05, TXNS-06, TXNS-07
+
+NOTE: TXNS-04 (manual transaction entry) has been REMOVED per context decisions. All transactions come from bank sync only.
+
 **Success Criteria** (what must be TRUE):
-  1. User views list of all transactions across accounts with pagination
-  2. User searches transactions by merchant, amount, or date range
-  3. User filters transactions by account, category, or date
-  4. User manually adds a transaction (cash purchase, missing import)
-  5. User edits notes on any transaction
-  6. App prevents duplicate transactions during repeated syncs
-  7. App identifies transfers between user's own accounts and excludes from spending
-**Plans**: TBD
+  1. User views list of all transactions across accounts with virtualized infinite scroll
+  2. User searches transactions by merchant, amount, or date range with instant filtering
+  3. User filters transactions by account or date range with URL-persisted state
+  4. User edits notes on any transaction with autosave
+  5. App logs duplicate skip events during sync for tracking
+  6. App identifies transfers between user's own accounts with confidence scoring
+**Plans**: 3 plans
 
 Plans:
-- [ ] TBD during planning
+- [ ] 03-01-PLAN.md — Backend services: query, transfer detection, server actions, API (Wave 1)
+- [ ] 03-02-PLAN.md — Transaction list page with virtualized scroll, card rows, inline detail (Wave 2)
+- [ ] 03-03-PLAN.md — Search/filter UI with URL state, summary bar, transfer display (Wave 2)
 
 ### Phase 4: Categorization
 **Goal**: Enable users to categorize transactions manually or via priority-ordered rules, with default category hierarchy for NZ users
@@ -91,7 +95,7 @@ Plans:
   3. User creates, edits, and archives custom categories
   4. User defines categorization rules (if merchant contains X, assign category Y)
   5. New transactions are auto-categorized by rules in priority order
-  6. User reorders rule priority to control which rule wins for ambiguous matches
+  6. User reorders rule priority to control which rule wins for ambiguous match
 **Plans**: TBD
 
 Plans:
@@ -120,6 +124,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/? | Not started | - |
 | 2. Banking Integration | 0/2 | Not started | - |
-| 3. Transaction Management | 0/? | Not started | - |
+| 3. Transaction Management | 0/3 | Not started | - |
 | 4. Categorization | 0/? | Not started | - |
 | 5. Reporting | 0/? | Not started | - |
