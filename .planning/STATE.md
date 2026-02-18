@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-02-17)
 
 **Core value:** Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
-**Current focus:** Phase 2.1: UI/UX Polish
+**Current focus:** Phase 3: Transaction Management
 
 ## Current Position
 
-Phase: 2.1 of 5 (UI/UX Polish)
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-02-18 — Completed 02.1-03-PLAN.md (Dashboard polish with hero balance and polished cards)
+Phase: 3 of 5 (Transaction Management)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-02-18 — Completed 03-01-PLAN.md (Transaction backend data layer with cursor pagination and transfer detection)
 
-Progress: [███████░░░] 100% (Phase 2.1 complete)
+Progress: [████████░░] 33% (Phase 3 in progress - 1 of 3 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
-- Average duration: 95 min (1.6 hours)
-- Total execution time: 13.2 hours
+- Total plans completed: 9
+- Average duration: 87 min (1.5 hours)
+- Total execution time: 13.3 hours
 
 **By Phase:**
 
@@ -30,10 +30,11 @@ Progress: [███████░░░] 100% (Phase 2.1 complete)
 | 01-foundation | 3 | 469 min | 156 min |
 | 02-banking-integration | 2 | 309 min | 155 min |
 | 02.1-ui-ux-polish | 3 | 22 min | 7 min |
+| 03-transaction-management | 1 | 4 min | 4 min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (304 min), 02.1-01 (3 min), 02.1-02 (2 min), 02.1-03 (17 min)
-- Trend: UI polish phase completed efficiently with short iteration cycles and human verification checkpoints
+- Last 5 plans: 02.1-01 (3 min), 02.1-02 (2 min), 02.1-03 (17 min), 03-01 (4 min)
+- Trend: Efficient backend implementation with mature service patterns
 
 *Updated after each plan completion*
 
@@ -88,6 +89,11 @@ Recent decisions affecting current work:
 - Sync button uses bg-primary (teal) not blue, matching Mercury aesthetic — 02.1-03
 - Dashboard page header simplified to 'Dashboard' title, removing old app-level header — 02.1-03
 - Dark mode hero gradient darkened to 35%/30% lightness (from 50%/45%) for richer appearance — 02.1-03
+- Cursor-based pagination with compound orderBy (date DESC, id DESC) for stable pagination — 03-01
+- Transfer confidence scoring: opposite amounts (40) + cross-account (30) + date proximity (10-35) — 03-01
+- Auto-approve threshold 80%, review threshold 50% for transfer detection — 03-01
+- Pre-fetch existing externalIds for accurate duplicate tracking during sync — 03-01
+- Transfer detection runs automatically after each sync completes — 03-01
 
 ### Pending Todos
 
@@ -109,7 +115,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-18
-Stopped at: Completed 02.1-03-PLAN.md (Dashboard polish - Phase 2.1 UI/UX Polish complete)
-Resume file: .planning/phases/02.1-ui-ux-polish/02.1-03-SUMMARY.md
+Stopped at: Completed 03-01-PLAN.md (Transaction backend data layer - Phase 3 in progress)
+Resume file: .planning/phases/03-transaction-management/03-01-SUMMARY.md
 
-**Phase 2.1 complete:** All 3 plans executed. Dashboard now has polished Mercury-inspired aesthetic with design token system, responsive navigation, and hero balance section.
+**Phase 3 progress:** 1 of 3 plans complete. Transaction backend with cursor-paginated queries, multi-factor transfer detection, server actions, and sync integration.
