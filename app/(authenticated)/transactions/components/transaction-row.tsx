@@ -10,6 +10,7 @@
 import { format } from "date-fns";
 import { cn } from "@/src/lib/utils";
 import type { TransactionWithDetails } from "@/src/services/transactions/transaction-types";
+import { TransferBadge } from "./transfer-badge";
 
 type TransactionRowProps = {
   transaction: TransactionWithDetails;
@@ -73,9 +74,16 @@ export default function TransactionRow({
 
       {/* Center content */}
       <div className="flex-1 min-w-0 text-left">
-        <div className="font-medium text-foreground truncate">
-          {merchantName}
-        </div>
+        {isTransfer ? (
+          <TransferBadge
+            accountName={transaction.account.name}
+            isOutgoing={transaction.amountCents < 0}
+          />
+        ) : (
+          <div className="font-medium text-foreground truncate">
+            {merchantName}
+          </div>
+        )}
         <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
           <span>{formattedDate}</span>
           <span>•</span>

@@ -16,6 +16,7 @@ import TransactionDetail from "./transaction-detail";
 import DateGroupHeader from "./date-group-header";
 import TransactionSkeleton from "./transaction-skeleton";
 import { Loader2 } from "lucide-react";
+import { useTransactionFilters } from "@/src/lib/hooks/use-transaction-filters";
 
 type TransactionListProps = {
   initialTransactions: TransactionWithDetails[];
@@ -75,6 +76,38 @@ export default function TransactionList({
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const parentRef = useRef<HTMLDivElement>(null);
+  const { filters } = useTransactionFilters();
+
+  // Re-fetch when filters change
+  useEffect(() => {
+    const fetchFiltered = async () => {
+      setIsLoading(true);
+      try {
+        const params = new URLSearchParams();
+
+        if (filters.search) params.set("search", filters.search);
+        if (filters.accounts.length > 0)
+          params.set("accountIds", filters.accounts.join(","));
+        if (filters.dateFrom)
+          params.set("dateFrom", filters.dateFrom.toISOString());
+        if (filters.dateTo) params.set("dateTo", filters.dateTo.toISOString());
+        params.set("limit", "50");
+
+        const response = await fetch(`/api/transactions?${params}`);
+        const data = await response.json();
+
+        setTransactions(data.transactions);
+        setHasMore(data.hasMore);
+        setExpandedId(null); // Collapse expanded transaction on filter change
+      } catch (error) {
+        console.error("Error fetching filtered transactions:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchFiltered();
+  }, [filters.search, filters.accounts, filters.dateFrom, filters.dateTo]);
 
   // Flatten transactions into virtual rows with headers
   const virtualRows = groupByDate(transactions);
@@ -125,9 +158,19 @@ export default function TransactionList({
       const lastTransaction = transactions[transactions.length - 1];
       const cursor = lastTransaction?.id;
 
-      const response = await fetch(
-        `/api/transactions?cursor=${encodeURIComponent(cursor)}`
-      );
+      const params = new URLSearchParams();
+      params.set("cursor", cursor);
+
+      // Include current filters in pagination request
+      if (filters.search) params.set("search", filters.search);
+      if (filters.accounts.length > 0)
+        params.set("accountIds", filters.accounts.join(","));
+      if (filters.dateFrom)
+        params.set("dateFrom", filters.dateFrom.toISOString());
+      if (filters.dateTo) params.set("dateTo", filters.dateTo.toISOString());
+      params.set("limit", "50");
+
+      const response = await fetch(`/api/transactions?${params}`);
 
       if (!response.ok) {
         throw new Error("Failed to load transactions");
