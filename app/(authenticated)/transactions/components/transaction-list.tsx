@@ -7,7 +7,7 @@
  * Uses TanStack Virtual for performance with large lists.
  */
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { startOfDay, isSameDay } from "date-fns";
 import type { TransactionWithDetails } from "@/src/services/transactions/transaction-types";
@@ -87,10 +87,16 @@ export default function TransactionList({
   const [currentSummary, setCurrentSummary] = useState(summary);
 
   const parentRef = useRef<HTMLDivElement>(null);
+  const isInitialMount = useRef(true);
   const { filters } = useTransactionFilters();
 
-  // Re-fetch when filters change
+  // Re-fetch when filters change (skip initial mount — SSR data is already loaded)
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
+
     const fetchFiltered = async () => {
       setIsLoading(true);
       try {
@@ -102,7 +108,7 @@ export default function TransactionList({
         if (filters.dateFrom)
           params.set("dateFrom", filters.dateFrom.toISOString());
         if (filters.dateTo) params.set("dateTo", filters.dateTo.toISOString());
-        params.set("limit", "50");
+        params.set("pageSize", "50");
 
         const response = await fetch(`/api/transactions?${params}`);
         const data = await response.json();
@@ -225,7 +231,7 @@ export default function TransactionList({
       if (filters.dateFrom)
         params.set("dateFrom", filters.dateFrom.toISOString());
       if (filters.dateTo) params.set("dateTo", filters.dateTo.toISOString());
-      params.set("limit", "50");
+      params.set("pageSize", "50");
 
       const response = await fetch(`/api/transactions?${params}`);
 

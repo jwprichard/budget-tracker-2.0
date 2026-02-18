@@ -76,32 +76,38 @@ export default async function TransactionsPage() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-auto p-6 md:p-8 lg:p-10">
-        <div className="max-w-7xl mx-auto space-y-6">
-          {/* Transfer confirmation banner */}
-          {pendingTransfers.length > 0 && (
-            <TransferConfirmBanner candidates={[]} />
-          )}
+      {/* Transfer confirmation banner */}
+      {pendingTransfers.length > 0 && (
+        <div className="p-6 md:p-8 lg:p-10 pb-0 max-w-7xl mx-auto w-full">
+          <TransferConfirmBanner candidates={[]} />
+        </div>
+      )}
 
-          {/* Empty state */}
-          {serializedTransactions.length === 0 ? (
+      {/* Empty state */}
+      {serializedTransactions.length === 0 ? (
+        <div className="flex-1 overflow-auto p-6 md:p-8 lg:p-10">
+          <div className="max-w-7xl mx-auto">
             <div className="bg-surface rounded-xl border border-border p-12 text-center">
               <p className="text-muted-foreground text-lg mb-4">
                 No transactions yet — sync your accounts to get started
               </p>
               <SyncButton />
             </div>
-          ) : (
-            /* Transaction list (includes search/filter bar and summary bar) */
+          </div>
+        </div>
+      ) : (
+        /* Transaction list — needs unbroken height chain for virtualizer */
+        <div className="flex-1 min-h-0 px-6 md:px-8 lg:px-10">
+          <div className="max-w-7xl mx-auto h-full">
             <TransactionList
               initialTransactions={serializedTransactions}
               hasMore={hasMore}
               summary={serializedSummary}
               accounts={accounts}
             />
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
