@@ -25,17 +25,17 @@ export default function BalanceSummary({ accounts }: BalanceSummaryProps) {
   const formattedTotal = formatter.format(totalDollars);
 
   return (
-    <div className="bg-white rounded-lg shadow-sm p-6 border-l-4 border-blue-600">
-      <div className="flex items-baseline justify-between">
+    <div className="bg-gradient-to-br from-primary to-secondary rounded-2xl p-8 shadow-xl">
+      <div className="flex items-end justify-between">
         <div>
-          <p className="text-sm font-medium text-gray-600 uppercase tracking-wide">
+          <p className="text-sm font-medium text-white/80 uppercase tracking-wide mb-3">
             Total Balance
           </p>
-          <p className="text-4xl font-bold text-gray-900 mt-2">
+          <p className="text-5xl font-bold text-white financial-number">
             {formattedTotal}
           </p>
         </div>
-        <div className="text-sm text-gray-500">
+        <div className="text-sm text-white/60">
           {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
         </div>
       </div>

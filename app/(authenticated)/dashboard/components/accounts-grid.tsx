@@ -18,7 +18,7 @@ type AccountsGridProps = {
 
 export default function AccountsGrid({ accounts }: AccountsGridProps) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
       {accounts.map((account) => (
         <AccountCard key={account.id} account={account} />
       ))}
