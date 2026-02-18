@@ -173,8 +173,9 @@ export default function TransactionList({
 
           // Scan backward from first visible item to find nearest header
           for (let i = firstVisibleIndex; i >= 0; i--) {
-            if (virtualRows[i].type === "header") {
-              setPinnedDate(virtualRows[i].date);
+            const row = virtualRows[i];
+            if (row.type === "header") {
+              setPinnedDate(row.date);
               break;
             }
           }

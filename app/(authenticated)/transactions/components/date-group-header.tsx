@@ -23,7 +23,7 @@ export default function DateGroupHeader({ date }: DateGroupHeaderProps) {
   }
 
   return (
-    <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm px-4 py-2">
+    <div className="bg-background/95 backdrop-blur-sm px-4 py-2">
       <h3 className="text-sm font-semibold text-muted-foreground">{label}</h3>
     </div>
   );
