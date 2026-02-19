@@ -128,6 +128,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/? | Not started | - |
 | 2. Banking Integration | 0/2 | Not started | - |
-| 3. Transaction Management | 5/7 | In progress | - |
+| 3. Transaction Management | 6/7 | In Progress|  |
 | 4. Categorization | 0/? | Not started | - |
 | 5. Reporting | 0/? | Not started | - |
