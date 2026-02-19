@@ -27,11 +27,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Categorization
 
-- [ ] **CATG-01**: App provides default category hierarchy (income/expense, 10-15 top-level)
+- [x] **CATG-01**: App provides default category hierarchy (income/expense, 10-15 top-level)
 - [ ] **CATG-02**: User can manually assign a category to any transaction
 - [ ] **CATG-03**: User can create, edit, and archive custom categories
 - [ ] **CATG-04**: User can define categorization rules (if merchant contains X, assign category Y)
-- [ ] **CATG-05**: Rules auto-categorize new transactions in priority order
+- [x] **CATG-05**: Rules auto-categorize new transactions in priority order
 - [ ] **CATG-06**: User can reorder rule priority
 
 ### Reporting
@@ -113,11 +113,11 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TXNS-05 | Phase 3 | Pending |
 | TXNS-06 | Phase 3 | Pending |
 | TXNS-07 | Phase 3 | Pending |
-| CATG-01 | Phase 4 | Pending |
+| CATG-01 | Phase 4 | Complete |
 | CATG-02 | Phase 4 | Pending |
 | CATG-03 | Phase 4 | Pending |
 | CATG-04 | Phase 4 | Pending |
-| CATG-05 | Phase 4 | Pending |
+| CATG-05 | Phase 4 | Complete |
 | CATG-06 | Phase 4 | Pending |
 | REPT-01 | Phase 5 | Pending |
 | REPT-02 | Phase 5 | Pending |

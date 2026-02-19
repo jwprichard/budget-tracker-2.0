@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-17)
 
 **Core value:** Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
-**Current focus:** Phase 3: Transaction Management
+**Current focus:** Phase 4: Categorization
 
 ## Current Position
 
-Phase: 3 of 5 (Transaction Management)
-Plan: 8 of 8 in current phase
-Status: Complete
-Last activity: 2026-02-19 — Completed 03-08-PLAN.md (UAT gap closure — virtualizer cache wipe and scroll listener detachment fixes)
+Phase: 4 of 5 (Categorization)
+Plan: 1 of 3 in current phase
+Status: In Progress
+Last activity: 2026-02-20 — Completed 04-01-PLAN.md (CategorizationRule schema, 17 emoji/hex-colored categories seeded, auto-categorization engine wired into sync pipeline)
 
-Progress: [██████████] 100% (Phase 3 complete - 8 of 8 plans complete including gap closure)
+Progress: [████████--] 80% (Phase 3 complete, Phase 4 plan 1 of 3 complete)
 
 ## Performance Metrics
 
@@ -40,6 +40,7 @@ Progress: [██████████] 100% (Phase 3 complete - 8 of 8 plans
 | Phase 03 P04 | 4 | 2 tasks | 4 files |
 | Phase 03-transaction-management P06 | 2 | 2 tasks | 3 files |
 | Phase 03-transaction-management P07 | 1 | 2 tasks | 2 files |
+| Phase 04-categorization P01 | 2 | 2 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -124,6 +125,10 @@ Recent decisions affecting current work:
 - [Phase 03-transaction-management 03-08]: Never call virtualizer.measure() manually when measureElement ref is in use — ResizeObserver handles automatic remeasure on size changes
 - [Phase 03-transaction-management 03-08]: Always render scroll container div unconditionally — skeleton/empty states must render inside it, not replace it, to keep scroll listeners attached
 - [Phase 03-transaction-management 03-07]: getItemKey uses transaction/header ID for stable cache keys that survive array mutations during expand/collapse
+- [Phase 04-categorization 04-01]: CategorizationRule.priority has no unique constraint — batch reorder operations would conflict with a unique index
+- [Phase 04-categorization 04-01]: Uncategorized defined as overlay=null OR overlay.categoryId=null; non-null categoryId is manual and always wins
+- [Phase 04-categorization 04-01]: Auto-categorization errors in sync are non-fatal — try/catch logs and continues
+- [Phase 04-categorization 04-01]: Category hierarchy (parentId/parent/children) removed from Category model — flat-list locked
 
 ### Pending Todos
 
@@ -145,7 +150,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-categorization/04-CONTEXT.md
+Stopped at: Completed 04-01-PLAN.md (categorization data layer and engine)
+Resume file: .planning/phases/04-categorization/04-02-PLAN.md
 
 **Phase 3 complete:** All 8 plans executed (3 original + 5 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, accurate pinned date header, removed counterproductive virtualizer.measure() cache wipe, and always-rendered scroll container for persistent scroll listeners.
