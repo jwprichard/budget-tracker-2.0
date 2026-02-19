@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 4 of 5 (Categorization)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In Progress
-Last activity: 2026-02-20 — Completed 04-01-PLAN.md (CategorizationRule schema, 17 emoji/hex-colored categories seeded, auto-categorization engine wired into sync pipeline)
+Last activity: 2026-02-20 — Completed 04-02-PLAN.md (categories page with tabs, category CRUD, drag-and-drop rule list via dnd-kit)
 
-Progress: [████████--] 80% (Phase 3 complete, Phase 4 plan 1 of 3 complete)
+Progress: [████████--] 83% (Phase 3 complete, Phase 4 plan 2 of 3 complete)
 
 ## Performance Metrics
 
@@ -41,6 +41,7 @@ Progress: [████████--] 80% (Phase 3 complete, Phase 4 plan 1 of 
 | Phase 03-transaction-management P06 | 2 | 2 tasks | 3 files |
 | Phase 03-transaction-management P07 | 1 | 2 tasks | 2 files |
 | Phase 04-categorization P01 | 2 | 2 tasks | 5 files |
+| Phase 04-categorization P02 | 3 | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -129,6 +130,9 @@ Recent decisions affecting current work:
 - [Phase 04-categorization 04-01]: Uncategorized defined as overlay=null OR overlay.categoryId=null; non-null categoryId is manual and always wins
 - [Phase 04-categorization 04-01]: Auto-categorization errors in sync are non-fatal — try/catch logs and continues
 - [Phase 04-categorization 04-01]: Category hierarchy (parentId/parent/children) removed from Category model — flat-list locked
+- [Phase 04-categorization]: archiveCategory atomically nulls overlay categoryIds before setting isArchived=true via prisma.$transaction
+- [Phase 04-categorization]: useId() passed to DndContext id prop prevents SSR/client hydration mismatch in dnd-kit
+- [Phase 04-categorization]: Drag handle listeners on grip button only prevents accidental drag on row click targets
 
 ### Pending Todos
 
@@ -150,7 +154,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 04-01-PLAN.md (categorization data layer and engine)
-Resume file: .planning/phases/04-categorization/04-02-PLAN.md
+Stopped at: Completed 04-02-PLAN.md (categories page with tabs, category CRUD, drag-and-drop rule list)
+Resume file: .planning/phases/04-categorization/04-03-PLAN.md
 
 **Phase 3 complete:** All 8 plans executed (3 original + 5 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, accurate pinned date header, removed counterproductive virtualizer.measure() cache wipe, and always-rendered scroll container for persistent scroll listeners.
