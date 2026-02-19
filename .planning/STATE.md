@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 3 of 5 (Transaction Management)
-Plan: 7 of 7 in current phase
+Plan: 8 of 8 in current phase
 Status: Complete
-Last activity: 2026-02-19 — Completed 03-07-PLAN.md (Virtualizer gap consistency and pinned date header accuracy)
+Last activity: 2026-02-19 — Completed 03-08-PLAN.md (UAT gap closure — virtualizer cache wipe and scroll listener detachment fixes)
 
-Progress: [██████████] 100% (Phase 3 complete - 7 of 7 plans complete including gap closure)
+Progress: [██████████] 100% (Phase 3 complete - 8 of 8 plans complete including gap closure)
 
 ## Performance Metrics
 
@@ -121,6 +121,8 @@ Recent decisions affecting current work:
 - [Phase 03-transaction-management 03-07]: Virtualizer gap: 2 controls row spacing instead of border-b on rows (avoids double-spacing)
 - [Phase 03-transaction-management 03-07]: expandedIdRef pattern: assign ref.current = state each render so estimateSize closure always reads current value
 - [Phase 03-transaction-management 03-07]: scrollTop-based first visible item: iterate allItems finding first item.start >= scrollTop instead of allItems[0].index (overscan-inclusive)
+- [Phase 03-transaction-management 03-08]: Never call virtualizer.measure() manually when measureElement ref is in use — ResizeObserver handles automatic remeasure on size changes
+- [Phase 03-transaction-management 03-08]: Always render scroll container div unconditionally — skeleton/empty states must render inside it, not replace it, to keep scroll listeners attached
 - [Phase 03-transaction-management 03-07]: getItemKey uses transaction/header ID for stable cache keys that survive array mutations during expand/collapse
 
 ### Pending Todos
@@ -143,7 +145,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 03-07-PLAN.md (Virtualizer gap consistency and pinned date header accuracy)
-Resume file: .planning/phases/03-transaction-management/03-07-SUMMARY.md
+Stopped at: Completed 03-08-PLAN.md (UAT gap closure — virtualizer cache wipe and scroll listener detachment fixes)
+Resume file: .planning/phases/03-transaction-management/03-08-SUMMARY.md
 
-**Phase 3 complete:** All 7 plans executed (3 original + 4 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, and accurate pinned date header.
+**Phase 3 complete:** All 8 plans executed (3 original + 5 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, accurate pinned date header, removed counterproductive virtualizer.measure() cache wipe, and always-rendered scroll container for persistent scroll listeners.
