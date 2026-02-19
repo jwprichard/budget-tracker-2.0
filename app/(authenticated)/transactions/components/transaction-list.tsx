@@ -278,59 +278,61 @@ export default function TransactionList({
           <DateGroupHeader date={pinnedDate} />
         </div>
       )}
-      {transactions.length === 0 && isLoading ? (
-        <TransactionSkeleton />
-      ) : (
-        <div
-          ref={parentRef}
-          className="flex-1 overflow-auto"
-          style={{ contain: "strict" }}
-        >
-          <div
-            style={{
-              height: `${virtualizer.getTotalSize()}px`,
-              width: "100%",
-              position: "relative",
-            }}
-          >
-            {virtualizer.getVirtualItems().map((virtualItem) => {
-              const row = virtualRows[virtualItem.index];
+      <div
+        ref={parentRef}
+        className="flex-1 overflow-auto"
+        style={{ contain: "strict" }}
+      >
+        {transactions.length === 0 && isLoading ? (
+          <TransactionSkeleton />
+        ) : (
+          <>
+            <div
+              style={{
+                height: `${virtualizer.getTotalSize()}px`,
+                width: "100%",
+                position: "relative",
+              }}
+            >
+              {virtualizer.getVirtualItems().map((virtualItem) => {
+                const row = virtualRows[virtualItem.index];
 
-              return (
-                <div
-                  key={virtualItem.key}
-                  data-index={virtualItem.index}
-                  ref={virtualizer.measureElement}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    transform: `translateY(${virtualItem.start}px)`,
-                  }}
-                >
-                  {row.type === "header" ? (
-                    <DateGroupHeader date={row.date} />
-                  ) : (
-                    <TransactionRow
-                      transaction={row.data}
-                      isExpanded={expandedId === row.data.id}
-                      onClick={() => toggleExpanded(row.data.id)}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Loading indicator at bottom */}
-          {isLoading && (
-            <div className="flex justify-center py-4">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                return (
+                  <div
+                    key={virtualItem.key}
+                    data-index={virtualItem.index}
+                    ref={virtualizer.measureElement}
+                    style={{
+                      position: "absolute",
+                      top: 0,
+                      left: 0,
+                      width: "100%",
+                      transform: `translateY(${virtualItem.start}px)`,
+                    }}
+                  >
+                    {row.type === "header" ? (
+                      <DateGroupHeader date={row.date} />
+                    ) : (
+                      <TransactionRow
+                        transaction={row.data}
+                        isExpanded={expandedId === row.data.id}
+                        onClick={() => toggleExpanded(row.data.id)}
+                      />
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          )}
-        </div>
-      )}
+
+            {/* Loading indicator at bottom */}
+            {isLoading && (
+              <div className="flex justify-center py-4">
+                <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              </div>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }
