@@ -157,7 +157,7 @@ export default function TransactionRow({
       <button
         onClick={onClick}
         className={cn(
-          "w-full flex items-center gap-4 p-4 rounded-lg bg-surface transition-all border-b border-border/50",
+          "w-full flex items-center gap-4 p-4 rounded-lg bg-surface transition-all",
           "hover:bg-surface-alt"
         )}
       >
@@ -215,7 +215,7 @@ export default function TransactionRow({
   return (
     <div
       className={cn(
-        "w-full rounded-lg bg-surface-alt transition-all border-b border-border/50 p-6 space-y-4"
+        "w-full rounded-lg bg-surface-alt transition-all p-6 space-y-4"
       )}
     >
       {/* Merchant section - morphed from compact */}

@@ -88,6 +88,8 @@ export default function TransactionList({
 
   const parentRef = useRef<HTMLDivElement>(null);
   const isInitialMount = useRef(true);
+  const expandedIdRef = useRef<string | null>(null);
+  expandedIdRef.current = expandedId;
   const { filters } = useTransactionFilters();
 
   // Re-fetch when filters change (skip initial mount — SSR data is already loaded)
@@ -141,13 +143,15 @@ export default function TransactionList({
     estimateSize: (index) => {
       const row = virtualRows[index];
       if (row.type === "header") return 48;
-      // Check if this transaction is expanded
-      if (row.type === "transaction" && expandedId === row.data.id) {
+      // Use ref to avoid stale closure when expandedId changes for off-screen items
+      if (row.type === "transaction" && expandedIdRef.current === row.data.id) {
         return 500; // Expanded height (increased from 360 to prevent clipping)
       }
       return 96; // Normal transaction row height
     },
     overscan: 10,
+    gap: 2,
+    getItemKey: (index) => virtualRows[index]?.id ?? index,
   });
 
   // Infinite scroll: load more when near bottom
