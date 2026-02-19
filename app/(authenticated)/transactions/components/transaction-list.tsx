@@ -184,19 +184,28 @@ export default function TransactionList({
       if (rafId !== null) return;
 
       rafId = requestAnimationFrame(() => {
-        const visibleItems = virtualizer.getVirtualItems();
-        if (visibleItems.length > 0) {
-          const firstVisibleIndex = visibleItems[0].index;
+        const scrollTop = element.scrollTop;
+        const allItems = virtualizer.getVirtualItems();
 
-          // Scan backward from first visible item to find nearest header
-          for (let i = firstVisibleIndex; i >= 0; i--) {
-            const row = virtualRows[i];
-            if (row.type === "header") {
-              setPinnedDate(row.date);
-              break;
-            }
+        // Find the first item whose start position is >= scrollTop (actually visible)
+        // Using scrollTop instead of allItems[0].index avoids overscan buffer items
+        let firstVisibleIndex = allItems.length > 0 ? allItems[allItems.length - 1].index : 0;
+        for (const item of allItems) {
+          if (item.start >= scrollTop) {
+            firstVisibleIndex = item.index;
+            break;
           }
         }
+
+        // Scan backward from the first truly visible item to find nearest date header
+        for (let i = firstVisibleIndex; i >= 0; i--) {
+          const row = virtualRows[i];
+          if (row.type === "header") {
+            setPinnedDate(row.date);
+            break;
+          }
+        }
+
         rafId = null;
       });
     };
