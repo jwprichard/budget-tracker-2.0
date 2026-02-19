@@ -168,11 +168,6 @@ export default function TransactionList({
     }
   }, [virtualizer.getVirtualItems(), hasMore, isLoading, virtualRows.length]);
 
-  // Recalculate sizes when expanded state changes
-  useEffect(() => {
-    virtualizer.measure();
-  }, [expandedId]);
-
   // Update pinned date header based on scroll position
   useEffect(() => {
     const element = parentRef.current;
