@@ -1,5 +1,5 @@
 ---
-status: testing
+status: complete
 phase: 03-transaction-management
 source: 03-04-SUMMARY.md, 03-05-SUMMARY.md
 started: 2026-02-19T00:00:00Z
@@ -8,11 +8,7 @@ updated: 2026-02-19T00:01:00Z
 
 ## Current Test
 
-number: 3
-name: Summary Bar Updates with Filters
-expected: |
-  Apply a search term or account filter. The summary bar (transaction count, income, expenses) should update to reflect the filtered results.
-awaiting: user response
+[testing complete]
 
 ## Tests
 
@@ -28,26 +24,34 @@ result: pass
 
 ### 3. Summary Bar Updates with Filters
 expected: Apply a search term or account filter. The summary bar (transaction count, income, expenses) should update to reflect the filtered results.
-result: [pending]
+result: issue
+reported: "It does work, however the filter bar deselects as I'm typing or backspacing causing keystrokes not to work."
+severity: major
 
 ### 4. Search/Filter Bar Hides on Scroll
 expected: Scroll down through the transaction list. The search/filter bar should slide up and hide. Scroll back up — it reappears.
-result: [pending]
+result: issue
+reported: "Yep the search and filter bar disappear, but the transaction count and in/out don't move up to fill the space leaving a big blank spot."
+severity: cosmetic
 
 ### 5. Pinned Date Headers
 expected: Scroll through transactions. A pinned date header at the top of the list shows the current date group. It updates as you scroll past different date groups.
-result: [pending]
+result: issue
+reported: "It does update as I scroll down but it's not exact, e.g. you scroll pass the 14th but get all the way to the 11th before it shows up."
+severity: minor
 
 ### 6. Account Filter Works
 expected: Click the account filter, select one account. Only that account's transactions appear. Clear it — all transactions return.
-result: [pending]
+result: issue
+reported: "It works, however the updating date from the previous test overlaps it, like it renders in front."
+severity: cosmetic
 
 ## Summary
 
 total: 6
 passed: 1
-issues: 1
-pending: 4
+issues: 5
+pending: 0
 skipped: 0
 
 ## Gaps
@@ -65,3 +69,35 @@ skipped: 0
     - "Skip initial mount in filter useEffect (SSR data already loaded)"
     - "Fix param name from 'limit' to 'pageSize'"
   debug_session: ".planning/debug/no-transactions-displayed.md"
+- truth: "Search/filter input maintains focus while typing"
+  status: failed
+  reason: "User reported: the filter bar deselects as I'm typing or backspacing causing keystrokes not to work"
+  severity: major
+  test: 3
+  artifacts: []
+  missing: []
+  debug_session: ""
+- truth: "Summary bar moves up to fill space when search/filter bar hides on scroll"
+  status: failed
+  reason: "User reported: the search and filter bar disappear, but the transaction count and in/out don't move up to fill the space leaving a big blank spot"
+  severity: cosmetic
+  test: 4
+  artifacts: []
+  missing: []
+  debug_session: ""
+- truth: "Pinned date header updates accurately as you scroll past each date group"
+  status: failed
+  reason: "User reported: it does update as I scroll down but it's not exact, e.g. you scroll pass the 14th but get all the way to the 11th before it shows up"
+  severity: minor
+  test: 5
+  artifacts: []
+  missing: []
+  debug_session: ""
+- truth: "Pinned date header does not overlap filter dropdowns"
+  status: failed
+  reason: "User reported: the updating date from the previous test overlaps the account filter, like it renders in front"
+  severity: cosmetic
+  test: 6
+  artifacts: []
+  missing: []
+  debug_session: ""
