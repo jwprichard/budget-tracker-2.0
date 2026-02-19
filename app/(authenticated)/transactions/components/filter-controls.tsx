@@ -101,8 +101,8 @@ export function FilterControls({ accounts, categories }: FilterControlsProps) {
 
   const selectedCategory = categories.find((c) => c.id === filters.categoryId) ?? null;
 
-  const expenseCategories = categories.filter((c) => c.type === "EXPENSE");
-  const incomeCategories = categories.filter((c) => c.type === "INCOME");
+  const expenseCategories = categories.filter((c) => c.type === "expense");
+  const incomeCategories = categories.filter((c) => c.type === "income");
 
   return (
     <div className="flex flex-wrap gap-2">

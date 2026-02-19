@@ -40,8 +40,8 @@ export function CategoryPicker({
     c.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const expenseCategories = filtered.filter((c) => c.type === "EXPENSE");
-  const incomeCategories = filtered.filter((c) => c.type === "INCOME");
+  const expenseCategories = filtered.filter((c) => c.type === "expense");
+  const incomeCategories = filtered.filter((c) => c.type === "income");
 
   function handleSelect(categoryId: string | null) {
     onChange(categoryId);
