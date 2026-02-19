@@ -25,6 +25,7 @@ export interface TransactionQueryParams {
   dateFrom?: Date; // Filter by date range (start)
   dateTo?: Date; // Filter by date range (end)
   transfersOnly?: boolean; // Filter to show only transfers
+  categoryId?: string; // Filter by category ID
 }
 
 /**

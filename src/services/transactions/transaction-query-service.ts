@@ -100,6 +100,15 @@ function buildWhereClause(
     });
   }
 
+  // Filter by category (via overlay.categoryId)
+  if (params.categoryId) {
+    conditions.push({
+      overlay: {
+        categoryId: params.categoryId,
+      },
+    });
+  }
+
   // Combine all conditions with AND
   return conditions.length > 0 ? { AND: conditions } : {};
 }

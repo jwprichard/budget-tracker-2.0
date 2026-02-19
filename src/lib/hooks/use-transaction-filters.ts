@@ -10,6 +10,7 @@ export function useTransactionFilters() {
       dateFrom: parseAsIsoDateTime,
       dateTo: parseAsIsoDateTime,
       datePreset: parseAsString.withDefault(""),
+      categoryId: parseAsString.withDefault(""),
     },
     {
       history: "replace",
@@ -24,6 +25,7 @@ export function useTransactionFilters() {
       dateFrom: null,
       dateTo: null,
       datePreset: "",
+      categoryId: "",
     });
   };
 
@@ -31,7 +33,8 @@ export function useTransactionFilters() {
     filters.search !== "" ||
     filters.accounts.length > 0 ||
     filters.dateFrom !== null ||
-    filters.dateTo !== null;
+    filters.dateTo !== null ||
+    filters.categoryId !== "";
 
   return {
     filters,

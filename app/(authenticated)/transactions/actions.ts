@@ -22,6 +22,12 @@ const toggleTransferSchema = z.object({
   isTransfer: z.boolean(),
 });
 
+// Validation schema for category assignment
+const assignCategorySchema = z.object({
+  transactionId: z.string().cuid(),
+  categoryId: z.string().cuid().nullable(),
+});
+
 /**
  * Update transaction notes
  *
@@ -99,6 +105,54 @@ export async function toggleTransferStatus(data: {
       create: {
         transactionId: validated.transactionId,
         isTransfer: validated.isTransfer,
+      },
+    });
+
+    return { success: true };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return {
+        success: false,
+        error: `Validation error: ${error.errors.map((e) => e.message).join(", ")}`,
+      };
+    }
+
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : String(error),
+    };
+  }
+}
+
+/**
+ * Assign (or clear) a category on a transaction
+ *
+ * Upserts TransactionOverlay with new categoryId. Preserves other overlay fields.
+ * Pass null to clear the category (show as Uncategorized).
+ * Does NOT call revalidatePath — UI updates optimistically via local state.
+ *
+ * @param data - Transaction ID and category ID (or null to clear)
+ * @returns Success result or error
+ */
+export async function assignCategory(data: {
+  transactionId: string;
+  categoryId: string | null;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    // Validate input
+    const validated = assignCategorySchema.parse(data);
+
+    // Upsert overlay with categoryId
+    await prisma.transactionOverlay.upsert({
+      where: {
+        transactionId: validated.transactionId,
+      },
+      update: {
+        categoryId: validated.categoryId,
+      },
+      create: {
+        transactionId: validated.transactionId,
+        categoryId: validated.categoryId,
       },
     });
 
