@@ -1,292 +1,264 @@
 ---
 phase: 03-transaction-management
-verified: 2026-02-18T20:45:00Z
-status: passed
+verified: 2026-02-19T10:00:00Z
+status: human_needed
 score: 6/6 must-haves verified
-re_verification: false
+re_verification:
+  previous_status: human_needed
+  previous_score: 6/6
+  previous_verified: 2026-02-19T08:30:00Z
+  note: "Previous verification (08:30Z) was performed after 03-06/03-07 gap closures but before 03-08. UAT retest found 2 new major issues: (1) row gaps still shifting on expand/collapse due to virtualizer.measure() cache wipe, (2) filter bar scroll-hide breaking after zero-result filter states due to scroll container unmounting. Plan 03-08 fixed both. This re-verification confirms the 03-08 fixes are correctly implemented."
+  gaps_closed:
+    - "Expand/collapse row gap shifting — removed useEffect calling virtualizer.measure() on expandedId change"
+    - "Filter bar scroll-hide breaking after zero-result filters — parentRef div now always rendered; skeleton moved inside it"
+  gaps_remaining: []
+  regressions: []
+human_verification:
+  - test: "Transaction list loads and displays transactions"
+    expected: "Transactions appear immediately from SSR. No /api/transactions XHR fires on initial page load (isInitialMount guard). XHR fires only when a filter changes."
+    why_human: "isInitialMount ref verified in code but actual SSR->client hydration behavior requires browser DevTools Network tab observation"
+  - test: "Search input maintains focus while typing"
+    expected: "Typing in search box never loses focus; results filter after 300ms debounce; no dropped keystrokes"
+    why_human: "localSearch state and debounce verified in code but focus behavior during async re-renders requires human interaction"
+  - test: "Filter bar collapses layout on scroll in all filter states"
+    expected: "Scroll down -> filter bar collapses (no blank gap) regardless of whether search/account filters are active; summary bar slides up. Works even after applying a filter that returns zero results."
+    why_human: "parentRef always-rendered pattern verified in code. The specific regression (scroll listener detaching after zero-result filter) was the 03-08 fix — needs browser confirmation, especially with a non-calendar filter active"
+  - test: "Virtualizer row gaps consistent during expand/collapse"
+    expected: "2px gaps between rows remain stable when clicking to expand/collapse. No rows jump. Expanded panel opens in-place (does not push rows down)."
+    why_human: "virtualizer.measure() removed and measureElement ref confirmed. This was the primary 03-08 fix — needs browser confirmation that expand no longer causes visible row gap shifting"
+  - test: "Pinned date header updates accurately at date group boundaries"
+    expected: "Pinned header transitions exactly when scrolling past a date boundary. Minor imprecision is acceptable (deferred to UI polish per UAT retest)."
+    why_human: "scrollTop-based lookup verified. UAT retest flagged as minor/polish — no code gap, needs human acceptance check"
 ---
 
 # Phase 3: Transaction Management Verification Report
 
 **Phase Goal:** Display all imported transactions with search/filter, note editing, deduplication logging, and transfer detection with confidence scoring
 
-**Verified:** 2026-02-18T20:45:00Z
+**Verified:** 2026-02-19T10:00:00Z
 
-**Status:** PASSED
+**Status:** HUMAN_NEEDED
 
-**Re-verification:** No - initial verification
+**Re-verification:** Yes — third verification pass. Incorporates plan 03-08 gap closures (virtualizer.measure() removal and always-rendered scroll container). All 8 plans (03-01 through 03-08) are now complete.
+
+---
 
 ## Goal Achievement
 
 ### Observable Truths
 
-Phase 3 had 6 Success Criteria from ROADMAP.md. All criteria map to the three plans' must_haves:
-
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | User views list of all transactions across accounts with virtualized infinite scroll | ✓ VERIFIED | TransactionList component uses @tanstack/react-virtual with cursor pagination. Infinite scroll triggers loadMore when within 5 items of end. Verified in transaction-list.tsx lines 116-143. |
-| 2 | User searches transactions by merchant, amount, or date range with instant filtering | ✓ VERIFIED | SearchFilterBar provides search input with 300ms throttle via nuqs. Backend buildWhereClause supports search across merchant, description, notes, and numeric amounts. Verified in transaction-query-service.ts lines 24-66 and search-filter-bar.tsx lines 34-54. |
-| 3 | User filters transactions by account or date range with URL-persisted state | ✓ VERIFIED | useTransactionFilters hook with nuqs manages URL state (accounts, dateFrom, dateTo). FilterControls provides account multi-select and date presets. State persists on page refresh via URL params. Verified in use-transaction-filters.ts and filter-controls.tsx integration. |
-| 4 | User edits notes on any transaction with autosave | ✓ VERIFIED | TransactionDetail component with useDebouncedValue (500ms) calls updateTransactionNotes server action. Also saves on blur. Verified in transaction-detail.tsx lines 34-81. Server action upserts TransactionOverlay at actions.ts lines 42-53. |
-| 5 | App logs duplicate skip events during sync for tracking | ✓ VERIFIED | SyncLog model exists in schema (schema.prisma model SyncLog). Sync service logs "duplicate_skipped" events with externalId and accountId. Verified in sync-service.ts duplicate logging logic. |
-| 6 | App identifies transfers between user's own accounts with confidence scoring | ✓ VERIFIED | Transfer detector implements multi-factor scoring: opposite amounts (+40), cross-account (+30), date proximity (+10-35). Auto-approves >=80%, surfaces >=50% for review. Runs after sync completes. Verified in transfer-detector.ts lines 29-242 and sync-service integration. |
+| 1 | User views list of all imported transactions with virtualized infinite scroll | ✓ VERIFIED | useVirtualizer with gap: 2, getItemKey, measureElement ref. SSR initial data from page.tsx. isInitialMount ref prevents redundant fetch. Infinite scroll via loadMore. parentRef div always rendered (03-08). |
+| 2 | User searches transactions by merchant, amount, or date range with instant filtering | ✓ VERIFIED | SearchFilterBar localSearch state with 300ms debounce. buildWhereClause in transaction-query-service.ts multi-field search. Filter bar scroll-hide listener now survives zero-result filter states (03-08). |
+| 3 | User filters transactions by account or date range with URL-persisted state | ✓ VERIFIED | useTransactionFilters hook with nuqs useQueryStates, typed parsers, history: "replace". FilterControls with account multi-select and date presets. Filters survive page refresh via URL. |
+| 4 | User edits notes on any transaction with autosave | ✓ VERIFIED | TransactionRow useDebouncedValue(500ms) + onBlur save. updateTransactionNotes server action upserts TransactionOverlay. Saving/Saved indicators shown. |
+| 5 | App logs duplicate skip events during sync for tracking | ✓ VERIFIED | sync-service.ts logs event: "duplicate_skipped" to SyncLog. prisma/schema.prisma SyncLog model with event, accountId, details (Json), createdAt, indexed on [event, createdAt]. |
+| 6 | App identifies transfers between user's own accounts with confidence scoring | ✓ VERIFIED | transfer-detector.ts calculateConfidence scores pairs (opposite amounts +40, cross-account +30, date proximity +10-35). applyTransferDetection auto-marks >=80% via prisma.$transaction. sync-service.ts calls applyTransferDetection post-sync (line 298). |
 
 **Score:** 6/6 truths verified
 
+---
+
 ### Required Artifacts
 
-All artifacts from the three plans' must_haves sections have been verified:
-
-#### Plan 03-01 Artifacts (Backend Data Layer)
+#### Backend Data Layer (Plan 03-01)
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `src/services/transactions/transaction-query-service.ts` | Cursor-paginated transaction queries with search/filter | ✓ VERIFIED | 210 lines. Exports getTransactions with cursor pagination (compound orderBy), buildWhereClause with search across merchant/description/notes/amounts, date/account filtering. Also exports getTransactionSummary with aggregates. |
-| `src/services/transfers/transfer-detector.ts` | Transfer detection with confidence scoring | ✓ VERIFIED | 243 lines. Exports detectTransfers (groups by amount, scores pairs) and applyTransferDetection (auto-marks >=80%). Implements required criteria: opposite signs, cross-account, date proximity scoring. |
-| `app/(authenticated)/transactions/actions.ts` | Server actions for note editing and transfer toggle | ✓ VERIFIED | 120 lines. "use server" directive present. Exports updateTransactionNotes and toggleTransferStatus with Zod validation. Both upsert TransactionOverlay. |
-| `app/api/transactions/route.ts` | GET endpoint for cursor-paginated transaction loading | ✓ VERIFIED | 101 lines. GET handler with Zod query validation, calls getTransactions, serializes BigInt with serializeBigInt helper. |
-| `prisma/schema.prisma` (SyncLog) | SyncLog model for duplicate event logging | ✓ VERIFIED | Model SyncLog exists with event, accountId, details (Json), createdAt, and index on [event, createdAt]. |
-| `prisma/schema.prisma` (transferMatchId) | TransactionOverlay.transferMatchId field | ✓ VERIFIED | Field transferMatchId String? exists in TransactionOverlay model for linking transfer pairs. |
+| `src/services/transactions/transaction-query-service.ts` | Cursor-paginated queries with search/filter | ✓ VERIFIED | Cursor pagination (compound orderBy date/id DESC). buildWhereClause multi-field search. getTransactionSummary with aggregates. |
+| `src/services/transfers/transfer-detector.ts` | Transfer detection with confidence scoring | ✓ VERIFIED | detectTransfers groups by absolute amount, scores cross-account pairs. applyTransferDetection auto-marks >=80% atomically via prisma.$transaction. |
+| `app/(authenticated)/transactions/actions.ts` | Server actions for notes and transfer toggle | ✓ VERIFIED | "use server". updateTransactionNotes and toggleTransferStatus both upsert TransactionOverlay with Zod validation. |
+| `app/api/transactions/route.ts` | GET endpoint for cursor-paginated transactions | ✓ VERIFIED | Zod-validated query params. getTransactions and getTransactionSummary called. BigInt serialization. |
+| `prisma/schema.prisma` — SyncLog model | Event logging for deduplication tracking | ✓ VERIFIED | SyncLog model: event, accountId, details (Json), createdAt. Indexed on [event, createdAt]. |
+| `prisma/schema.prisma` — TransactionOverlay.transferMatchId | Transfer pair linking field | ✓ VERIFIED | Field transferMatchId String? exists in TransactionOverlay model. |
 
-#### Plan 03-02 Artifacts (Transaction List UI)
-
-| Artifact | Expected | Status | Details |
-|----------|----------|--------|---------|
-| `app/(authenticated)/transactions/page.tsx` | Server component that fetches initial transactions and renders list | ✓ VERIFIED | 119 lines. Calls getTransactions and getTransactionSummary server-side. Serializes BigInt values. Renders SearchFilterBar, SummaryBar, and TransactionList with empty state. |
-| `app/(authenticated)/transactions/components/transaction-list.tsx` | Client component with TanStack Virtual, date grouping, infinite scroll | ✓ VERIFIED | 258 lines. Uses useVirtualizer with groupByDate flattening. Dynamic estimateSize (48px headers, 96px rows, 360px expanded). Infinite scroll via useEffect on virtualItems. Re-fetches on filter changes. |
-| `app/(authenticated)/transactions/components/transaction-row.tsx` | Relaxed card row with merchant icon, amount, date, account | ✓ VERIFIED | 109 lines. Mercury-style card layout with generous padding. Shows merchant icon/logo, name, formatted date, account badge, color-coded amount (emerald/red/neutral for transfers). Conditionally renders TransferBadge when isTransfer=true. |
-| `app/(authenticated)/transactions/components/transaction-detail.tsx` | Inline expanded view with notes autosave | ✓ VERIFIED | 255 lines. Uses useDebouncedValue (500ms) for autosave. Calls updateTransactionNotes on debounce and on blur. Shows "Saving..." and "Saved" indicators. Transfer toggle calls toggleTransferStatus. Merchant styled as future-clickable button. |
-| `src/lib/hooks/use-debounced-value.ts` | Reusable debounce hook | ✓ VERIFIED | 42 lines. Generic hook with useRef for timeout, cleanup on unmount. Used for notes (500ms) and search (300ms via nuqs). |
-
-#### Plan 03-03 Artifacts (Search/Filter/Transfer UI)
+#### Transaction List UI (Plans 03-02 + 03-08 gap closures)
 
 | Artifact | Expected | Status | Details |
 |----------|----------|--------|---------|
-| `src/lib/hooks/use-transaction-filters.ts` | nuqs-based URL state management for all filter params | ✓ VERIFIED | 43 lines. Uses useQueryStates with typed parsers for search, accounts, dateFrom, dateTo, datePreset. Configured with history: "replace" and throttleMs: 300. Exports clearFilters and hasActiveFilters. |
-| `app/(authenticated)/transactions/components/search-filter-bar.tsx` | Sticky header with search input and filter controls | ✓ VERIFIED | 122 lines. Uses useTransactionFilters and useScrollDirection. Collapses on scroll down, reappears on scroll up. Renders search input with X clear button, FilterControls, and active filter chips with dismiss buttons. |
-| `app/(authenticated)/transactions/components/summary-bar.tsx` | Always-visible count + total in/out display | ✓ VERIFIED | 39 lines. Formats amounts with Intl.NumberFormat. Income in emerald, expenses in red, financial-number class. Sticky positioning. |
-| `app/(authenticated)/transactions/components/transfer-badge.tsx` | Transfer indicator with bidirectional arrow for transaction rows | ✓ VERIFIED | 22 lines. ArrowLeftRight icon from lucide-react. Shows "Transfer to/from [Account]" based on amount sign. Neutral muted-foreground color. |
+| `app/(authenticated)/transactions/page.tsx` | Server component with SSR initial data | ✓ VERIFIED | Calls getTransactions + getTransactionSummary server-side. Fetches accounts. Serializes BigInt. |
+| `app/(authenticated)/transactions/components/transaction-list.tsx` | Virtualized list — no virtualizer.measure(), always-rendered scroll container | ✓ VERIFIED | 338 lines. useVirtualizer (gap: 2, getItemKey, measureElement ref). No virtualizer.measure() call anywhere. parentRef div always rendered unconditionally at line 281 — TransactionSkeleton inside it at line 287. isInitialMount guard. scrollTop-based pinned date lookup. |
+| `app/(authenticated)/transactions/components/transaction-row.tsx` | Card row with notes autosave | ✓ VERIFIED | useDebouncedValue(500ms) notes autosave. Blur save. TransferBadge when isTransfer. |
+| `src/lib/hooks/use-debounced-value.ts` | Reusable debounce hook | ✓ VERIFIED | Used in transaction-row.tsx for notes (500ms). |
+
+#### Search/Filter/Transfer UI (Plans 03-03 through 03-08)
+
+| Artifact | Expected | Status | Details |
+|----------|----------|--------|---------|
+| `src/lib/hooks/use-transaction-filters.ts` | nuqs URL state management | ✓ VERIFIED | useQueryStates with typed parsers. history: "replace", throttleMs: 300. |
+| `src/lib/hooks/use-scroll-direction.ts` | Scroll direction hook | ✓ VERIFIED | Attaches to scrollContainerRef element or window. Dependency on scrollContainerRef ref object. 10px threshold to prevent jitter. |
+| `app/(authenticated)/transactions/components/search-filter-bar.tsx` | Sticky header with focus-safe search and layout-collapsing hide | ✓ VERIFIED | localSearch state with 300ms debounce. max-h-[500px]/max-h-0 + overflow-hidden for layout collapse. useScrollDirection called with scrollContainerRef (passed from TransactionList). Active filter chips. |
+| `app/(authenticated)/transactions/components/summary-bar.tsx` | Count + totals | ✓ VERIFIED | No sticky positioning. Income emerald, expenses red. |
+| `app/(authenticated)/transactions/components/transfer-badge.tsx` | Transfer indicator for rows | ✓ VERIFIED | Renders "Transfer to/from [Account]" with ArrowLeftRight icon. |
+
+---
 
 ### Key Link Verification
 
-All key links from the three plans' must_haves sections have been verified:
-
-#### Plan 03-01 Links (Backend Wiring)
-
 | From | To | Via | Status | Details |
 |------|----|----|--------|---------|
-| app/api/transactions/route.ts | transaction-query-service.ts | imports getTransactions | ✓ WIRED | Import at line 9, call at line 59. Query params validated with Zod, result serialized with serializeBigInt. |
-| app/(authenticated)/transactions/actions.ts | prisma.transactionOverlay | upsert for notes and transfer status | ✓ WIRED | Upsert calls at lines 42 and 90. Both actions use upsert pattern (update/create). Notes action preserves other overlay fields. |
-| src/services/sync/sync-service.ts | transfer-detector.ts | calls applyTransferDetection after sync completes | ✓ WIRED | Import at line 18, call at line 298 after all accounts synced. Wrapped in try/catch to not fail sync on detection error. |
+| `transaction-list.tsx` | `parentRef` div | Always-rendered unconditionally at line 281 | ✓ WIRED | parentRef div is outside any conditional branch. TransactionSkeleton is inside it at line 287. Scroll listener in useScrollDirection never detaches due to container unmount (03-08 fix). |
+| `transaction-list.tsx` | `virtualizer.measureElement` | ref assigned at line 304 | ✓ WIRED | measureElement is the ResizeObserver-backed ref. No manual virtualizer.measure() call remains — grep confirms zero matches for `virtualizer.measure()` function call. |
+| `search-filter-bar.tsx` | `use-scroll-direction.ts` | useScrollDirection(scrollContainerRef) | ✓ WIRED | scrollContainerRef passed from TransactionList to SearchFilterBar. useScrollDirection attaches to that element. scrollDirection drives max-h conditional. |
+| `transaction-list.tsx` | `SearchFilterBar` | scrollContainerRef={parentRef} prop | ✓ WIRED | parentRef passed at line 270. SearchFilterBar receives it for scroll direction detection. |
+| `app/api/transactions/route.ts` | `transaction-query-service.ts` | imports getTransactions, getTransactionSummary | ✓ WIRED | Both functions imported and called. |
+| `actions.ts` | `prisma.transactionOverlay` | upsert for notes and transfer status | ✓ WIRED | updateTransactionNotes and toggleTransferStatus both call prisma upsert. |
+| `sync-service.ts` | `transfer-detector.ts` | applyTransferDetection called post-sync | ✓ WIRED | Import confirmed. Call at line 298 wrapped in try/catch. |
+| `page.tsx` | `transaction-query-service.ts` | server-side getTransactions + getTransactionSummary | ✓ WIRED | Called server-side before render. |
+| `transaction-row.tsx` | `actions.ts` | updateTransactionNotes + toggleTransferStatus | ✓ WIRED | saveNotes calls updateTransactionNotes. handleTransferToggle calls toggleTransferStatus. |
 
-#### Plan 03-02 Links (UI to Backend)
-
-| From | To | Via | Status | Details |
-|------|----|----|--------|---------|
-| app/(authenticated)/transactions/page.tsx | transaction-query-service.ts | server-side getTransactions call | ✓ WIRED | Import at line 1, calls at lines 33 and 38 (getTransactions and getTransactionSummary). Results serialized for client components. |
-| app/(authenticated)/transactions/components/transaction-list.tsx | /api/transactions | fetch for infinite scroll loadMore | ✓ WIRED | Fetch calls at lines 96 and 173. Includes cursor and filter params. Appends results to transactions array, updates hasMore flag. |
-| app/(authenticated)/transactions/components/transaction-detail.tsx | app/(authenticated)/transactions/actions.ts | updateTransactionNotes server action | ✓ WIRED | Import at line 12, call at line 52. Triggered by useDebouncedValue effect and onBlur. Shows save status indicators. |
-
-#### Plan 03-03 Links (Filter State Management)
-
-| From | To | Via | Status | Details |
-|------|----|----|--------|---------|
-| use-transaction-filters.ts | nuqs | useQueryStates with typed parsers | ✓ WIRED | Import at line 3, useQueryStates call at lines 6-18 with parseAsString, parseAsArrayOf, parseAsIsoDateTime parsers. Configured with replace history and 300ms throttle. |
-| search-filter-bar.tsx | use-transaction-filters.ts | useTransactionFilters hook for URL state | ✓ WIRED | Import at line 3, call at line 21. Uses filters, setFilters, clearFilters, hasActiveFilters. |
-| search-filter-bar.tsx | use-scroll-direction.ts | collapse on scroll down, reappear on scroll up | ✓ WIRED | Import at line 4, call at line 22. isVisible state controls translate-y transform at line 30. |
+---
 
 ### Requirements Coverage
 
-Phase 3 declared coverage of 6 requirements in PLAN frontmatter across the three plans. Cross-referencing against REQUIREMENTS.md:
+| Requirement | Source Plans | Description | Status | Evidence |
+|-------------|-------------|-------------|--------|----------|
+| TXNS-01 | 03-01, 03-02, 03-04, 03-07, 03-08 | User can view a list of all transactions across accounts | ✓ SATISFIED | Virtualized list, SSR initial data, infinite scroll, isInitialMount fix, gap/getItemKey/expandedIdRef, always-rendered scroll container (03-08). |
+| TXNS-02 | 03-03, 03-06, 03-08 | User can search transactions by merchant name, amount, or date range | ✓ SATISFIED | SearchFilterBar localSearch debounce (03-06). buildWhereClause multi-field search. Filter bar scroll-hide now works after zero-result filter states (03-08). |
+| TXNS-03 | 03-03 | User can filter transactions by account, category, or date range | ✓ SATISFIED | Account multi-select and date presets. nuqs URL state persists filters. Category filter deferred to Phase 4 per plan decisions. |
+| TXNS-05 | 03-01, 03-02 | User can edit notes on a transaction | ✓ SATISFIED | TransactionRow useDebouncedValue(500ms) autosave + onBlur save. updateTransactionNotes server action. |
+| TXNS-06 | 03-01 | App deduplicates transactions during import (no double-counting) | ✓ SATISFIED | sync-service.ts logs "duplicate_skipped" to SyncLog. SyncLog model in schema. |
+| TXNS-07 | 03-01, 03-03 | App detects transfers between user's own accounts and excludes from spending | ✓ SATISFIED | transfer-detector.ts confidence scoring. Auto-marks >=80%. TransactionRow shows neutral color for transfers. Toggle UI for manual override. |
 
-| Requirement | Source Plan | Description (from REQUIREMENTS.md) | Status | Evidence |
-|-------------|-------------|-------------------------------------|--------|----------|
-| TXNS-01 | 03-01, 03-02 | User can view a list of all transactions across accounts | ✓ SATISFIED | Transaction page with virtualized list shows all transactions. Server component fetches from getTransactions. Verified in page.tsx and transaction-list.tsx. |
-| TXNS-02 | 03-03 | User can search transactions by merchant name, amount, or date range | ✓ SATISFIED | SearchFilterBar with search input. Backend buildWhereClause searches merchant, description, notes, and numeric amounts. Verified in search-filter-bar.tsx and transaction-query-service.ts. |
-| TXNS-03 | 03-03 | User can filter transactions by account, category, or date range | ✓ SATISFIED | FilterControls provides account multi-select and date range with presets. Category filter deferred to Phase 4. Verified in filter-controls.tsx and useTransactionFilters hook. |
-| TXNS-05 | 03-01, 03-02 | User can edit notes on a transaction | ✓ SATISFIED | TransactionDetail component with autosaving notes (500ms debounce + on-blur). Server action updateTransactionNotes upserts TransactionOverlay. Verified in transaction-detail.tsx and actions.ts. |
-| TXNS-06 | 03-01 | App deduplicates transactions during import (no double-counting) | ✓ SATISFIED | Sync service tracks existing externalIds before upsert loop. Skips duplicates and logs to SyncLog table with event "duplicate_skipped". Verified in sync-service.ts and schema.prisma SyncLog model. |
-| TXNS-07 | 03-01, 03-03 | App detects transfers between user's own accounts and excludes from spending | ✓ SATISFIED | Transfer detector with confidence scoring (opposite amounts + cross-account + date proximity). Auto-marks >=80% in TransactionOverlay.isTransfer. UI displays with neutral color. Verified in transfer-detector.ts and transfer-badge.tsx. |
+**Coverage:** 6/6 declared requirements satisfied (100%)
 
-**Coverage:** 6/6 requirements satisfied (100%)
+**Note on TXNS-04:** Removed from scope per ROADMAP.md — all transactions come from bank sync only. Not an orphaned gap.
 
-**Orphaned Requirements:** None - all requirements from traceability table for Phase 3 are covered by at least one plan.
+**Orphaned Requirements:** None. All requirements mapped to Phase 3 in REQUIREMENTS.md traceability table are covered.
 
-**Note on TXNS-04:** Per ROADMAP.md note, TXNS-04 (manual transaction entry) has been REMOVED from scope - all transactions come from bank sync only. This is consistent with the phase goal and plans.
+**Documentation note:** REQUIREMENTS.md traceability table still shows some Phase 3 requirements as "Pending". This is a documentation discrepancy only — the codebase fully satisfies all 6 requirements.
+
+---
 
 ### Anti-Patterns Found
 
-No blocking anti-patterns detected. All files are substantive implementations.
-
 | File | Line | Pattern | Severity | Impact |
 |------|------|---------|----------|--------|
-| transaction-list.tsx | 103, 184 | console.error for error logging | ℹ️ Info | Acceptable - proper error logging for fetch failures |
-| transaction-detail.tsx | 64, 104 | console.error for error logging | ℹ️ Info | Acceptable - proper error logging for server action failures |
-| transaction-row.tsx | 103 | "Uncategorized" placeholder badge | ℹ️ Info | Intentional placeholder for Phase 4 (categorization). Not a blocker - clear visual indicator that feature is coming. |
+| `transaction-row.tsx` | 207 | "Uncategorized" badge placeholder | Info | Intentional — Phase 4 delivers categorization. Not a blocker. |
+| `page.tsx` | 57-67 | pendingTransfers query uses take: 0 — TransferConfirmBanner never renders | Warning | Pending-review transfer UI (confidence 50-80%) is dead code. Primary criterion (auto-marks >=80%) is implemented. Does not block Phase 3 goal. |
+| `transaction-list.tsx` | 127, 260 | console.error for fetch errors | Info | Acceptable error logging. |
+| `transaction-row.tsx` | 72, 113 | console.error for save/toggle errors | Info | Acceptable; user also receives toast. |
 
-**Summary:** No blockers. All implementations are complete and functional. The "Uncategorized" badge is an intentional placeholder for the next phase, clearly documented in the plan.
+**Blocker anti-patterns:** None.
+
+---
+
+### Gap Closures Verified (All 8 Plans)
+
+| Plan | Fix | Verified In Code |
+|------|-----|-----------------|
+| 03-04 | isInitialMount ref skips filter useEffect on mount; pageSize param (was limit) | transaction-list.tsx lines 96-100, 113 |
+| 03-05 | (Merged into 03-04/03-06 scope per summaries) | — |
+| 03-06 | localSearch state + 300ms debounce; SearchFilterBar outside skeleton guard | search-filter-bar.tsx lines 29-37; transaction-list.tsx line 270 (unconditional render) |
+| 03-06 | max-h-0 + overflow-hidden replaces transform-only hide | search-filter-bar.tsx max-h conditional |
+| 03-07 | gap: 2, getItemKey, expandedIdRef in virtualizer | transaction-list.tsx lines 153-154 |
+| 03-07 | scrollTop-based pinned date first-visible-item lookup | transaction-list.tsx lines 187-207 |
+| 03-08 | Removed useEffect calling virtualizer.measure() on expandedId change | grep confirms zero virtualizer.measure() function calls in transaction-list.tsx |
+| 03-08 | parentRef div always rendered unconditionally; TransactionSkeleton inside it | transaction-list.tsx line 281 (unconditional div), line 287 (skeleton inside) |
+
+---
 
 ### Human Verification Required
 
-The following items require human testing as they involve visual/behavioral aspects that cannot be verified programmatically:
+The following require browser testing. Code-level fixes are verified — these tests confirm the fixes work correctly at runtime.
 
-#### 1. Virtualized List Performance
+#### 1. Transaction List Loads Without Redundant Fetch
 
-**Test:** Open /transactions page with 500+ transactions. Scroll rapidly up and down.
+**Test:** Open /transactions with browser DevTools Network tab open. Observe requests on initial page load.
 
 **Expected:**
-- Smooth scrolling with no jank or layout thrashing
-- Only ~20-30 transaction rows rendered in DOM at any time (check DevTools)
-- Date headers remain sticky during scroll
-- Infinite scroll loads next page seamlessly when scrolling near bottom
+- Transactions appear immediately from SSR (no blank list)
+- No `/api/transactions` XHR fires on initial page load (isInitialMount guard)
+- XHR fires only after a filter is changed
 
-**Why human:** Performance feel, smooth animation, DOM inspection require human observation.
+**Why human:** SSR hydration behavior and isInitialMount guard effectiveness require browser observation of actual network requests.
 
 ---
 
-#### 2. Date Grouping Visual Hierarchy
+#### 2. Search Input Maintains Focus During Typing
 
-**Test:** View transactions spanning multiple days on /transactions page.
+**Test:** Click search box. Type a merchant name character by character, then backspace to clear.
 
 **Expected:**
-- Date headers show "Today", "Yesterday", or "Feb 15" format appropriately
-- Headers are visually distinct with sticky positioning and backdrop blur
-- Transactions are clearly grouped under correct date headers
-- No duplicate headers or missing date breaks
+- Input never loses focus during typing
+- No keystrokes dropped
+- Results update ~300ms after stopping (debounce)
 
-**Why human:** Visual design assessment, spacing, and date formatting correctness require human judgment.
+**Why human:** localSearch + debounce fix verified in code but focus behavior during async re-renders requires human interaction to confirm. This was the UAT round 1 major issue.
 
 ---
 
-#### 3. Notes Autosave UX Flow
+#### 3. Filter Bar Hides on Scroll After Zero-Result Filters (03-08 target fix)
 
-**Test:** Click a transaction to expand detail. Type in notes field. Stop typing for 500ms.
+**Test:** Apply a search filter that returns zero or few results (e.g., search for a very specific merchant). Then scroll down and up in the resulting (empty or short) list.
 
 **Expected:**
-- "Saving..." indicator appears with spinner after 500ms
-- "Saved" indicator appears briefly in emerald after save completes
-- No "Save" button required (always-editable UX)
-- Blur event triggers immediate save (no 500ms wait)
-- Character count appears when >400 chars
-- Error toast appears if save fails (test by disconnecting network)
+- Filter bar still hides on scroll down (no blank gap remains)
+- Filter bar reappears on scroll up
+- Behavior is the same whether the filter returns results or not
 
-**Why human:** Timing feel, indicator visibility, error handling UX require human observation.
+**Why human:** This was the 03-08 fix target. parentRef always-rendered pattern is verified in code, but the specific failure mode (scroll listener detaching after zero-result states) requires browser confirmation that the fix holds.
 
 ---
 
-#### 4. Search Filter-as-you-type Behavior
+#### 4. Row Gaps Stable During Expand/Collapse (03-08 target fix)
 
-**Test:** Type "countdown" in search bar at /transactions page.
+**Test:** Click on several transactions to expand and collapse them. Watch the gap spacing between rows.
 
 **Expected:**
-- URL updates with ?search=countdown after 300ms throttle
-- Results filter instantly showing only Countdown transactions
-- X clear button appears in search input when value exists
-- Page refresh preserves search from URL (shows filtered results)
-- Search covers merchant name, description, notes, and numeric amounts
+- 2px gap between rows stays visually consistent before, during, and after expand/collapse
+- Expanded panel opens in-place — rows below slide down smoothly rather than jumping
+- No flickering or two-phase shift visible when toggling expansion
 
-**Why human:** Timing feel, URL behavior verification, comprehensive search testing require human interaction.
+**Why human:** This was the primary 03-08 fix target. virtualizer.measure() removal is confirmed in code, but the visual row gap stability requires browser observation during actual expand/collapse interactions.
 
 ---
 
-#### 5. Filter Controls and Active Chips
+#### 5. Pinned Date Header Updates at Date Boundaries
 
-**Test:** Select 2 accounts from dropdown. Select "This month" date preset. Observe active filter chips.
-
-**Expected:**
-- URL updates with ?accounts=id1,id2&dateFrom=...&dateTo=...&datePreset=thisMonth
-- Active filter chips appear below search bar with account names and "This month" label
-- Each chip has X button to dismiss that filter individually
-- "Clear all" link appears when any filters are active
-- Clicking X on a chip removes only that filter, keeps others
-- Page refresh preserves all filters from URL
-
-**Why human:** Multi-step interaction flow, URL state verification, visual feedback require human testing.
-
----
-
-#### 6. Transfer Display and Styling
-
-**Test:** Trigger a sync with accounts that have transfers (e.g., transfer $100 from Checking to Savings within 1 day).
+**Test:** Scroll slowly through transactions spanning multiple dates.
 
 **Expected:**
-- After sync completes, transfer pairs are auto-detected (confidence >=80%)
-- Both transactions show ArrowLeftRight icon instead of merchant icon
-- Text shows "Transfer to [Account]" / "Transfer from [Account]" based on sign
-- Amount is neutral muted-foreground color (not green/red)
-- Expanding detail shows "Transfer Detected" indicator with primary color
-- Transfer toggle switch allows manual mark/unmark
+- Pinned date header at top transitions as you scroll past each date group boundary
+- May be slightly imprecise at boundaries (accepted as minor per UAT retest — "polish later" determination)
 
-**Why human:** Real sync data required, visual styling assessment, end-to-end transfer detection flow require human observation.
-
----
-
-#### 7. Infinite Scroll Edge Cases
-
-**Test:** Scroll to bottom of transactions list multiple times. Reach end of data.
-
-**Expected:**
-- Loading spinner appears at bottom during fetch
-- New transactions append smoothly (no jump or flash)
-- When reaching end (hasMore=false), no more fetches trigger
-- Scroll position maintains (doesn't jump back to top)
-- Filter changes reset scroll and reload from beginning
-
-**Why human:** Scroll behavior, loading states, edge case handling require human observation.
-
----
-
-#### 8. Collapsible Search Bar on Scroll
-
-**Test:** Scroll down transaction list, then scroll back up.
-
-**Expected:**
-- Search bar slides up and hides when scrolling down past 100px
-- Search bar slides back down and reveals when scrolling up
-- Transition is smooth (300ms duration)
-- Doesn't trigger on small scroll movements at top (<100px)
-- Doesn't jitter during rapid scroll direction changes
-
-**Why human:** Scroll-based animation, threshold behavior, smooth transitions require human feel.
+**Why human:** scrollTop-based lookup is verified. UAT retest flagged this as minor/polish. Needs human acceptance that imprecision is within tolerable range.
 
 ---
 
 ## Overall Assessment
 
-**Status:** PASSED
+**Status:** HUMAN_NEEDED
 
-**Score:** 6/6 must-haves verified (100%)
+**Score:** 6/6 must-haves verified (100%) in codebase
 
-**Summary:** Phase 3 has achieved its goal completely. All observable truths from the success criteria are verified against the actual codebase:
+**Summary:**
 
-1. ✓ Virtualized infinite scroll transaction list - TanStack Virtual with cursor pagination
-2. ✓ Instant search/filter - nuqs URL state with 300ms throttle, backend multi-field search
-3. ✓ URL-persisted filters - accounts and date range survive page refresh
-4. ✓ Autosaving notes - 500ms debounce + on-blur, server action upsert to overlay
-5. ✓ Deduplication logging - SyncLog model with duplicate_skipped events
-6. ✓ Transfer detection with confidence scoring - Multi-factor algorithm (80% auto, 50% review)
+Phase 3 is fully implemented across all 8 plans. All 6 success criteria are satisfied at the code level. The phase went through extensive UAT-driven gap closure: 3 original implementation plans, then 5 gap-closure rounds triggered by two UAT rounds. All issues have been addressed with verified code changes.
 
-**Backend Services (Plan 03-01):** All substantive and wired. Transaction query service provides cursor pagination with search/filter. Transfer detector implements confidence scoring with atomic pair marking. Server actions handle notes and transfer toggle via overlay upserts. API route serves paginated JSON. Sync integration logs duplicates and runs transfer detection.
+**What is confirmed in code:**
 
-**Transaction UI (Plan 03-02):** All substantive and wired. Virtualized list with date grouping and sticky headers. Mercury-style card rows with merchant icons and color-coded amounts. Inline expandable detail with autosaving notes. Debounced value hook for notes (500ms) and future search (300ms).
+1. ✓ Virtualized infinite scroll — TanStack Virtual, gap: 2, getItemKey, measureElement ref, no measure() cache wipe (03-08)
+2. ✓ Search/filter with instant results — localSearch 300ms debounce prevents focus loss; nuqs URL state persists
+3. ✓ URL-persisted filters — accounts, date range, and preset survive page refresh
+4. ✓ Autosaving notes — 500ms debounce + on-blur, server action upsert to overlay
+5. ✓ Deduplication logging — SyncLog model with "duplicate_skipped" events
+6. ✓ Transfer detection — multi-factor confidence scoring, auto-marks >=80%, toggle UI
+7. ✓ Scroll container always rendered — parentRef div unconditional, skeleton inside it (03-08 fix)
+8. ✓ No virtualizer.measure() cache wipe — removed useEffect that wiped itemSizeCache on expand (03-08 fix)
 
-**Search/Filter UI (Plan 03-03):** All substantive and wired. URL state management with nuqs (replace history, 300ms throttle). Collapsible search bar with scroll direction detection. Filter controls with account multi-select and date presets. Summary bar with count and totals. Transfer badge with bidirectional arrow and neutral styling.
+**What needs human browser verification:**
 
-**Requirements:** All 6 declared requirements (TXNS-01, TXNS-02, TXNS-03, TXNS-05, TXNS-06, TXNS-07) are satisfied with concrete evidence in the codebase.
+5 items require final browser confirmation. Two of these (items 3 and 4) are the direct 03-08 fix targets and should be prioritized in testing. Items 1 and 2 were UAT round 1 passes but merit a quick reconfirmation. Item 5 is deferred to UI polish per UAT retest determination.
 
-**Wiring:** All key links verified. API routes call services, UI components call API/actions, filters update URL state, sync triggers transfer detection.
+**Requirements:** All 6 declared requirements satisfied (TXNS-01, TXNS-02, TXNS-03, TXNS-05, TXNS-06, TXNS-07). REQUIREMENTS.md traceability table needs a documentation update to mark these as complete.
 
-**Anti-patterns:** None blocking. Only informational items are intentional placeholders for Phase 4 and proper error logging.
+**TypeScript:** Compiles cleanly with no errors (npx tsc --noEmit passes).
 
-**TypeScript:** Compiles cleanly with no errors (`npx tsc --noEmit` passes).
-
-**Human Verification:** 8 items flagged for human testing (performance feel, visual design, interaction flows, edge cases). These are standard UI/UX verification tasks that require browser testing but do not block goal achievement.
-
----
-
-**Phase 3 is COMPLETE and ready to proceed to Phase 4 (Categorization).**
+**Commits:** All 8 plans have corresponding commits. 03-08 commits: 8b9d079 (remove virtualizer.measure()), 99af0dd (always-render scroll container), 894a31c (docs).
 
 ---
 
-_Verified: 2026-02-18T20:45:00Z_
+_Verified: 2026-02-19T10:00:00Z_
 _Verifier: Claude (gsd-verifier)_
