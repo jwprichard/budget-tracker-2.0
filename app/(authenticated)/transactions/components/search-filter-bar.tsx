@@ -48,8 +48,10 @@ export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBa
   return (
     <div
       className={cn(
-        "sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b transition-transform duration-300",
-        isVisible ? "translate-y-0" : "-translate-y-full"
+        "z-30 bg-background/95 backdrop-blur-sm transition-all duration-300",
+        isVisible
+          ? "max-h-[500px] opacity-100 border-b"
+          : "max-h-0 opacity-0 overflow-hidden"
       )}
     >
       <div className="container mx-auto p-4 space-y-4">

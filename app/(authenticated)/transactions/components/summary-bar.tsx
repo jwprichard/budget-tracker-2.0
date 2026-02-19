@@ -21,7 +21,7 @@ export function SummaryBar({
   };
 
   return (
-    <div className="sticky top-0 z-10 bg-background/95 backdrop-blur-sm border-b py-3 px-4">
+    <div className="z-10 bg-background/95 backdrop-blur-sm border-b py-3 px-4">
       <div className="flex items-center gap-4 text-sm text-muted-foreground">
         <span className="font-medium">{count} transactions</span>
         <span>—</span>
