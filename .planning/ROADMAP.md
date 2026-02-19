@@ -78,7 +78,7 @@ NOTE: TXNS-04 (manual transaction entry) has been REMOVED per context decisions.
   4. User edits notes on any transaction with autosave
   5. App logs duplicate skip events during sync for tracking
   6. App identifies transfers between user's own accounts with confidence scoring
-**Plans**: 5 plans
+**Plans**: 7 plans
 
 Plans:
 - [ ] 03-01-PLAN.md — Backend services: query, transfer detection, server actions, API (Wave 1)
@@ -86,6 +86,8 @@ Plans:
 - [ ] 03-03-PLAN.md — Search/filter UI with URL state, summary bar, transfer display (Wave 2)
 - [ ] 03-04-PLAN.md — Gap closure: fix row expansion morph + dynamic summary bar (Wave 3)
 - [ ] 03-05-PLAN.md — Gap closure: fix sticky date headers + scroll direction (Wave 3)
+- [ ] 03-06-PLAN.md — Gap closure: fix search input focus loss + filter bar layout collapse (Wave 4)
+- [ ] 03-07-PLAN.md — Gap closure: fix virtualizer row gaps + pinned date header accuracy (Wave 4)
 
 ### Phase 4: Categorization
 **Goal**: Enable users to categorize transactions manually or via priority-ordered rules, with default category hierarchy for NZ users
@@ -126,6 +128,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Foundation | 0/? | Not started | - |
 | 2. Banking Integration | 0/2 | Not started | - |
-| 3. Transaction Management | 3/5 | In progress | - |
+| 3. Transaction Management | 5/7 | In progress | - |
 | 4. Categorization | 0/? | Not started | - |
 | 5. Reporting | 0/? | Not started | - |
