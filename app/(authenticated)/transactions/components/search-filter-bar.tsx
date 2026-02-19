@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { useTransactionFilters } from "@/src/lib/hooks/use-transaction-filters";
 import { useScrollDirection } from "@/src/lib/hooks/use-scroll-direction";
 import { Search, X } from "lucide-react";
@@ -24,10 +25,30 @@ export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBa
 
   const isVisible = scrollDirection === "up";
 
+  // Local search state with debounce to prevent focus loss on each URL update
+  const [localSearch, setLocalSearch] = useState(filters.search);
+
+  // Debounce local search → URL filter sync (300ms)
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setFilters({ search: localSearch });
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [localSearch, setFilters]);
+
+  // Sync localSearch back when filters.search changes externally (e.g., clear all)
+  useEffect(() => {
+    if (filters.search !== localSearch) {
+      setLocalSearch(filters.search);
+    }
+    // Only sync when the URL value changes externally, not when localSearch drives the change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters.search]);
+
   return (
     <div
       className={cn(
-        "sticky top-0 z-20 bg-background/95 backdrop-blur-sm border-b transition-transform duration-300",
+        "sticky top-0 z-30 bg-background/95 backdrop-blur-sm border-b transition-transform duration-300",
         isVisible ? "translate-y-0" : "-translate-y-full"
       )}
     >
@@ -37,17 +58,17 @@ export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBa
           <input
             type="text"
             placeholder="Search transactions..."
-            value={filters.search}
-            onChange={(e) => setFilters({ search: e.target.value })}
+            value={localSearch}
+            onChange={(e) => setLocalSearch(e.target.value)}
             className={cn(
               "w-full pl-10 pr-10 py-2 rounded-lg border border-input bg-background",
               "focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent",
               "placeholder:text-muted-foreground"
             )}
           />
-          {filters.search && (
+          {localSearch && (
             <button
-              onClick={() => setFilters({ search: "" })}
+              onClick={() => setLocalSearch("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
             >
               <X className="h-4 w-4" />

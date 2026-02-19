@@ -7,7 +7,7 @@
  * Uses TanStack Virtual for performance with large lists.
  */
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { startOfDay, isSameDay } from "date-fns";
 import type { TransactionWithDetails } from "@/src/services/transactions/transaction-types";
@@ -131,8 +131,8 @@ export default function TransactionList({
     fetchFiltered();
   }, [filters.search, filters.accounts, filters.dateFrom, filters.dateTo]);
 
-  // Flatten transactions into virtual rows with headers
-  const virtualRows = groupByDate(transactions);
+  // Flatten transactions into virtual rows with headers (memoized to stabilize useEffect deps)
+  const virtualRows = useMemo(() => groupByDate(transactions), [transactions]);
 
   // Setup virtualizer
   const virtualizer = useVirtualizer({
@@ -257,11 +257,6 @@ export default function TransactionList({
     setExpandedId((prev) => (prev === transactionId ? null : transactionId));
   }
 
-  // Show skeleton during initial load
-  if (transactions.length === 0 && isLoading) {
-    return <TransactionSkeleton />;
-  }
-
   return (
     <div className="flex flex-col h-full">
       <SearchFilterBar accounts={accounts} scrollContainerRef={parentRef} />
@@ -275,55 +270,59 @@ export default function TransactionList({
           <DateGroupHeader date={pinnedDate} />
         </div>
       )}
-      <div
-        ref={parentRef}
-        className="flex-1 overflow-auto"
-        style={{ contain: "strict" }}
-      >
-      <div
-        style={{
-          height: `${virtualizer.getTotalSize()}px`,
-          width: "100%",
-          position: "relative",
-        }}
-      >
-        {virtualizer.getVirtualItems().map((virtualItem) => {
-          const row = virtualRows[virtualItem.index];
+      {transactions.length === 0 && isLoading ? (
+        <TransactionSkeleton />
+      ) : (
+        <div
+          ref={parentRef}
+          className="flex-1 overflow-auto"
+          style={{ contain: "strict" }}
+        >
+          <div
+            style={{
+              height: `${virtualizer.getTotalSize()}px`,
+              width: "100%",
+              position: "relative",
+            }}
+          >
+            {virtualizer.getVirtualItems().map((virtualItem) => {
+              const row = virtualRows[virtualItem.index];
 
-          return (
-            <div
-              key={virtualItem.key}
-              data-index={virtualItem.index}
-              ref={virtualizer.measureElement}
-              style={{
-                position: "absolute",
-                top: 0,
-                left: 0,
-                width: "100%",
-                transform: `translateY(${virtualItem.start}px)`,
-              }}
-            >
-              {row.type === "header" ? (
-                <DateGroupHeader date={row.date} />
-              ) : (
-                <TransactionRow
-                  transaction={row.data}
-                  isExpanded={expandedId === row.data.id}
-                  onClick={() => toggleExpanded(row.data.id)}
-                />
-              )}
+              return (
+                <div
+                  key={virtualItem.key}
+                  data-index={virtualItem.index}
+                  ref={virtualizer.measureElement}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    width: "100%",
+                    transform: `translateY(${virtualItem.start}px)`,
+                  }}
+                >
+                  {row.type === "header" ? (
+                    <DateGroupHeader date={row.date} />
+                  ) : (
+                    <TransactionRow
+                      transaction={row.data}
+                      isExpanded={expandedId === row.data.id}
+                      onClick={() => toggleExpanded(row.data.id)}
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Loading indicator at bottom */}
+          {isLoading && (
+            <div className="flex justify-center py-4">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
             </div>
-          );
-        })}
-      </div>
-
-      {/* Loading indicator at bottom */}
-      {isLoading && (
-        <div className="flex justify-center py-4">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+          )}
         </div>
       )}
-      </div>
     </div>
   );
 }
