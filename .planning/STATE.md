@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 4 of 5 (Categorization)
-Plan: 2 of 3 in current phase
+Plan: 3 of 3 in current phase
 Status: In Progress
-Last activity: 2026-02-20 — Completed 04-02-PLAN.md (categories page with tabs, category CRUD, drag-and-drop rule list via dnd-kit)
+Last activity: 2026-02-20 — Completed 04-03-PLAN.md (category badge on transaction rows, CategoryPicker in expanded view, assignCategory action, category filter chip)
 
-Progress: [████████--] 83% (Phase 3 complete, Phase 4 plan 2 of 3 complete)
+Progress: [█████████-] 93% (Phase 3 complete, Phase 4 all 3 plans complete)
 
 ## Performance Metrics
 
@@ -42,6 +42,7 @@ Progress: [████████--] 83% (Phase 3 complete, Phase 4 plan 2 of 
 | Phase 03-transaction-management P07 | 1 | 2 tasks | 2 files |
 | Phase 04-categorization P01 | 2 | 2 tasks | 5 files |
 | Phase 04-categorization P02 | 3 | 2 tasks | 9 files |
+| Phase 04-categorization P03 | 3 | 2 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -133,6 +134,9 @@ Recent decisions affecting current work:
 - [Phase 04-categorization]: archiveCategory atomically nulls overlay categoryIds before setting isArchived=true via prisma.$transaction
 - [Phase 04-categorization]: useId() passed to DndContext id prop prevents SSR/client hydration mismatch in dnd-kit
 - [Phase 04-categorization]: Drag handle listeners on grip button only prevents accidental drag on row click targets
+- [Phase 04-categorization 04-03]: CategoryPicker uses same backdrop/z-index pattern as FilterControls (fixed inset-0 z-30, panel z-40)
+- [Phase 04-categorization 04-03]: assignCategory does NOT call revalidatePath — UI updates optimistically via local state (same as notes pattern)
+- [Phase 04-categorization 04-03]: Categories fetched in server component page.tsx and passed as props — no client-side fetches, no waterfall
 
 ### Pending Todos
 
@@ -154,7 +158,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 04-02-PLAN.md (categories page with tabs, category CRUD, drag-and-drop rule list)
+Stopped at: Completed 04-03-PLAN.md (category badge on rows, CategoryPicker, assignCategory, category filter chip)
 Resume file: .planning/phases/04-categorization/04-03-PLAN.md
 
 **Phase 3 complete:** All 8 plans executed (3 original + 5 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, accurate pinned date header, removed counterproductive virtualizer.measure() cache wipe, and always-rendered scroll container for persistent scroll listeners.
