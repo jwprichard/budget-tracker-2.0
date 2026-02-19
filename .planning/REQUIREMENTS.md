@@ -17,7 +17,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Transaction Management
 
-- [ ] **TXNS-01**: User can view a list of all transactions across accounts
+- [x] **TXNS-01**: User can view a list of all transactions across accounts
 - [x] **TXNS-02**: User can search transactions by merchant name, amount, or date range
 - [ ] **TXNS-03**: User can filter transactions by account, category, or date range
 - [ ] **TXNS-04**: User can manually add a transaction (for cash purchases, etc.)
@@ -106,7 +106,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BANK-03 | Phase 2 | Pending |
 | BANK-04 | Phase 2 | Pending |
 | BANK-05 | Phase 2 | Pending |
-| TXNS-01 | Phase 3 | Pending |
+| TXNS-01 | Phase 3 | Complete |
 | TXNS-02 | Phase 3 | Complete |
 | TXNS-03 | Phase 3 | Pending |
 | TXNS-04 | Phase 3 | Pending |

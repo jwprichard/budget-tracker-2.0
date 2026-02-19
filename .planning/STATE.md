@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 3 of 5 (Transaction Management)
-Plan: 5 of 5 in current phase
+Plan: 7 of 7 in current phase
 Status: Complete
-Last activity: 2026-02-18 — Completed 03-05-PLAN.md (Scroll UX fixes - filter bar and pinned headers)
+Last activity: 2026-02-19 — Completed 03-07-PLAN.md (Virtualizer gap consistency and pinned date header accuracy)
 
-Progress: [█████████░] 100% (Phase 3 complete - 5 of 5 plans complete including gap closure)
+Progress: [██████████] 100% (Phase 3 complete - 7 of 7 plans complete including gap closure)
 
 ## Performance Metrics
 
@@ -39,6 +39,7 @@ Progress: [█████████░] 100% (Phase 3 complete - 5 of 5 plans
 *Updated after each plan completion*
 | Phase 03 P04 | 4 | 2 tasks | 4 files |
 | Phase 03-transaction-management P06 | 2 | 2 tasks | 3 files |
+| Phase 03-transaction-management P07 | 1 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -117,6 +118,10 @@ Recent decisions affecting current work:
 - [Phase 03-transaction-management]: Local search state debounce in SearchFilterBar keeps input responsive while avoiding URL re-renders on every keystroke
 - [Phase 03-transaction-management]: max-h-0 + overflow-hidden for filter bar hide (collapses layout space; transform-only leaves blank gap)
 - [Phase 03-transaction-management]: Inline conditional for skeleton guard preserves SearchFilterBar/SummaryBar mount state during loading
+- [Phase 03-transaction-management 03-07]: Virtualizer gap: 2 controls row spacing instead of border-b on rows (avoids double-spacing)
+- [Phase 03-transaction-management 03-07]: expandedIdRef pattern: assign ref.current = state each render so estimateSize closure always reads current value
+- [Phase 03-transaction-management 03-07]: scrollTop-based first visible item: iterate allItems finding first item.start >= scrollTop instead of allItems[0].index (overscan-inclusive)
+- [Phase 03-transaction-management 03-07]: getItemKey uses transaction/header ID for stable cache keys that survive array mutations during expand/collapse
 
 ### Pending Todos
 
@@ -138,7 +143,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-19
-Stopped at: Completed 03-06-PLAN.md (Search focus fix and filter bar collapse)
-Resume file: .planning/phases/03-transaction-management/03-06-SUMMARY.md
+Stopped at: Completed 03-07-PLAN.md (Virtualizer gap consistency and pinned date header accuracy)
+Resume file: .planning/phases/03-transaction-management/03-07-SUMMARY.md
 
-**Phase 3 complete:** All 7 plans executed (3 original + 4 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, and filter bar layout collapse.
+**Phase 3 complete:** All 7 plans executed (3 original + 4 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, and accurate pinned date header.
