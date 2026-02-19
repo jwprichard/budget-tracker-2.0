@@ -18,24 +18,30 @@ const NZ_MERCHANTS = {
 // Flatten all merchants into a single array
 const ALL_NZ_MERCHANTS = Object.values(NZ_MERCHANTS).flat();
 
-// Default expense categories (NZ-specific)
+// Default expense categories (NZ-specific) with emoji icons and hex colors
 const EXPENSE_CATEGORIES = [
-  'Groceries',
-  'Transport',
-  'Dining',
-  'Utilities',
-  'Rent/Mortgage',
-  'Insurance',
-  'Subscriptions',
-  'Entertainment',
-  'Health',
-  'Shopping',
-  'Education',
-  'Gifts',
+  { name: 'Groceries',     icon: '🛒', color: '#22c55e' },
+  { name: 'Transport',     icon: '🚌', color: '#3b82f6' },
+  { name: 'Dining Out',    icon: '🍽️', color: '#f97316' },
+  { name: 'Utilities',     icon: '⚡', color: '#eab308' },
+  { name: 'Rent/Mortgage', icon: '🏠', color: '#8b5cf6' },
+  { name: 'Insurance',     icon: '🛡️', color: '#6b7280' },
+  { name: 'Subscriptions', icon: '📱', color: '#ec4899' },
+  { name: 'Entertainment', icon: '🎬', color: '#a855f7' },
+  { name: 'Health',        icon: '❤️', color: '#ef4444' },
+  { name: 'Shopping',      icon: '🛍️', color: '#14b8a6' },
+  { name: 'Education',     icon: '📚', color: '#0ea5e9' },
+  { name: 'Travel',        icon: '✈️', color: '#f59e0b' },
+  { name: 'Personal Care', icon: '🧖', color: '#d946ef' },
 ];
 
-// Default income categories
-const INCOME_CATEGORIES = ['Salary', 'Interest', 'Refunds', 'Other Income'];
+// Default income categories with emoji icons and hex colors
+const INCOME_CATEGORIES = [
+  { name: 'Salary',       icon: '💼', color: '#22c55e' },
+  { name: 'Interest',     icon: '🏦', color: '#3b82f6' },
+  { name: 'Refunds',      icon: '↩️', color: '#6b7280' },
+  { name: 'Other Income', icon: '💰', color: '#eab308' },
+];
 
 async function main() {
   console.log('Starting seed...');
@@ -60,27 +66,35 @@ async function main() {
   // Create expense categories
   console.log('Creating expense categories...');
   for (let i = 0; i < EXPENSE_CATEGORIES.length; i++) {
+    const cat = EXPENSE_CATEGORIES[i];
     await prisma.category.create({
       data: {
-        name: EXPENSE_CATEGORIES[i],
+        name: cat.name,
+        icon: cat.icon,
+        color: cat.color,
         type: 'expense',
         isDefault: true,
         sortOrder: i,
       },
     });
+    console.log(`  Created expense category: ${cat.icon} ${cat.name} (${cat.color})`);
   }
 
   // Create income categories
   console.log('Creating income categories...');
   for (let i = 0; i < INCOME_CATEGORIES.length; i++) {
+    const cat = INCOME_CATEGORIES[i];
     await prisma.category.create({
       data: {
-        name: INCOME_CATEGORIES[i],
+        name: cat.name,
+        icon: cat.icon,
+        color: cat.color,
         type: 'income',
         isDefault: true,
         sortOrder: i + EXPENSE_CATEGORIES.length,
       },
     });
+    console.log(`  Created income category: ${cat.icon} ${cat.name} (${cat.color})`);
   }
 
   // Create sample account
@@ -135,8 +149,8 @@ async function main() {
   console.log('✅ Seed completed successfully!');
   console.log(`Created:
   - 1 user (user@localhost)
-  - ${EXPENSE_CATEGORIES.length} expense categories
-  - ${INCOME_CATEGORIES.length} income categories
+  - ${EXPENSE_CATEGORIES.length} expense categories (with emoji icons and hex colors)
+  - ${INCOME_CATEGORIES.length} income categories (with emoji icons and hex colors)
   - 1 account (ANZ Checking with balance $4,500.00)
   - 50 transactions with NZ merchant names
   `);

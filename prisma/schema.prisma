@@ -94,14 +94,25 @@ model Category {
   isDefault  Boolean               @default(false) // Seed categories
   isArchived Boolean               @default(false) // Soft delete
   sortOrder  Int                   @default(0)     // Display order
-  parentId   String?               // For category hierarchy
-  parent     Category?             @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull)
-  children   Category[]            @relation("CategoryHierarchy")
   overlays   TransactionOverlay[]
+  rules      CategorizationRule[]
   createdAt  DateTime              @default(now())
   updatedAt  DateTime              @updatedAt
 
   @@index([type, isArchived])
+}
+
+// CategorizationRule model - rules for auto-categorizing transactions
+model CategorizationRule {
+  id         String    @id @default(cuid())
+  matchText  String
+  categoryId String
+  category   Category  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  priority   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([priority])
 }
 
 // SyncLog model - tracks sync events and deduplication
