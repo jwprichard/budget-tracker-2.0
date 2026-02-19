@@ -16,6 +16,7 @@ import { AkahuAdapter } from "@/src/domain/banking/akahu-adapter";
 import { getAkahuClient, getUserToken } from "@/src/lib/akahu/client";
 import { prisma } from "@/src/lib/db";
 import { applyTransferDetection } from "@/src/services/transfers/transfer-detector";
+import { applyCategorizationRules } from "@/src/services/categorization/categorization-service";
 import type { SyncProgress, SyncResult } from "./sync-types";
 
 /**
@@ -302,7 +303,16 @@ export async function* syncAllAccounts(): AsyncGenerator<SyncProgress> {
       }
     }
 
-    // === PHASE 4: Complete ===
+    // === PHASE 4: Auto-categorization ===
+    yield { phase: "categorizing", message: "Applying categorization rules..." };
+    try {
+      await applyCategorizationRules(defaultUser.id);
+    } catch (error) {
+      console.error("Auto-categorization error:", error);
+      // Non-fatal: log and continue
+    }
+
+    // === PHASE 5: Complete ===
     result.completedAt = new Date();
     result.success = result.errors.length === 0;
 
