@@ -13,12 +13,21 @@ type Account = {
   institutionName: string;
 };
 
+type Category = {
+  id: string;
+  name: string;
+  type: string;
+  icon: string | null;
+  color: string | null;
+};
+
 type SearchFilterBarProps = {
   accounts: Account[];
+  categories: Category[];
   scrollContainerRef?: React.RefObject<HTMLElement | null>;
 };
 
-export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBarProps) {
+export function SearchFilterBar({ accounts, categories, scrollContainerRef }: SearchFilterBarProps) {
   const { filters, setFilters, clearFilters, hasActiveFilters } =
     useTransactionFilters();
   const scrollDirection = useScrollDirection(scrollContainerRef);
@@ -78,7 +87,7 @@ export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBa
           )}
         </div>
 
-        <FilterControls accounts={accounts} />
+        <FilterControls accounts={accounts} categories={categories} />
 
         {hasActiveFilters && (
           <div className="flex flex-wrap gap-2 items-center">
@@ -120,6 +129,21 @@ export function SearchFilterBar({ accounts, scrollContainerRef }: SearchFilterBa
                 </button>
               </div>
             )}
+
+            {filters.categoryId && (() => {
+              const cat = categories.find((c) => c.id === filters.categoryId);
+              return cat ? (
+                <div className="inline-flex items-center gap-1 px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+                  <span>{cat.icon} {cat.name}</span>
+                  <button
+                    onClick={() => setFilters({ categoryId: "" })}
+                    className="hover:bg-primary/20 rounded-full p-0.5"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ) : null;
+            })()}
 
             <button
               onClick={clearFilters}

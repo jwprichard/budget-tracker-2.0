@@ -25,6 +25,14 @@ type Account = {
   institutionName: string;
 };
 
+type Category = {
+  id: string;
+  name: string;
+  type: string;
+  icon: string | null;
+  color: string | null;
+};
+
 type TransactionListProps = {
   initialTransactions: TransactionWithDetails[];
   hasMore: boolean;
@@ -34,6 +42,7 @@ type TransactionListProps = {
     totalOutCents: number;
   };
   accounts: Account[];
+  categories: Category[];
 };
 
 // Flattened row type for virtualizer
@@ -78,6 +87,7 @@ export default function TransactionList({
   hasMore: initialHasMore,
   summary,
   accounts,
+  categories,
 }: TransactionListProps) {
   const [transactions, setTransactions] = useState(initialTransactions);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -110,6 +120,7 @@ export default function TransactionList({
         if (filters.dateFrom)
           params.set("dateFrom", filters.dateFrom.toISOString());
         if (filters.dateTo) params.set("dateTo", filters.dateTo.toISOString());
+        if (filters.categoryId) params.set("categoryId", filters.categoryId);
         params.set("pageSize", "50");
 
         const response = await fetch(`/api/transactions?${params}`);
@@ -131,7 +142,7 @@ export default function TransactionList({
     };
 
     fetchFiltered();
-  }, [filters.search, filters.accounts, filters.dateFrom, filters.dateTo]);
+  }, [filters.search, filters.accounts, filters.dateFrom, filters.dateTo, filters.categoryId]);
 
   // Flatten transactions into virtual rows with headers (memoized to stabilize useEffect deps)
   const virtualRows = useMemo(() => groupByDate(transactions), [transactions]);
@@ -239,6 +250,7 @@ export default function TransactionList({
       if (filters.dateFrom)
         params.set("dateFrom", filters.dateFrom.toISOString());
       if (filters.dateTo) params.set("dateTo", filters.dateTo.toISOString());
+      if (filters.categoryId) params.set("categoryId", filters.categoryId);
       params.set("pageSize", "50");
 
       const response = await fetch(`/api/transactions?${params}`);
@@ -267,7 +279,7 @@ export default function TransactionList({
 
   return (
     <div className="flex flex-col h-full">
-      <SearchFilterBar accounts={accounts} scrollContainerRef={parentRef} />
+      <SearchFilterBar accounts={accounts} categories={categories} scrollContainerRef={parentRef} />
       <SummaryBar
         count={currentSummary.count}
         totalInCents={currentSummary.totalInCents}
@@ -317,6 +329,7 @@ export default function TransactionList({
                         transaction={row.data}
                         isExpanded={expandedId === row.data.id}
                         onClick={() => toggleExpanded(row.data.id)}
+                        categories={categories}
                       />
                     )}
                   </div>

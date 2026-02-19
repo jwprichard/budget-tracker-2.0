@@ -11,8 +11,9 @@ import {
   endOfDay,
   format,
 } from "date-fns";
-import { ChevronDown, Calendar, Building } from "lucide-react";
+import { ChevronDown, Calendar, Building, Tag } from "lucide-react";
 import { cn } from "@/src/lib/utils";
+import { CategoryBadge } from "@/app/(authenticated)/categories/components/category-badge";
 
 type Account = {
   id: string;
@@ -20,15 +21,25 @@ type Account = {
   institutionName: string;
 };
 
-type FilterControlsProps = {
-  accounts: Account[];
+type Category = {
+  id: string;
+  name: string;
+  type: string;
+  icon: string | null;
+  color: string | null;
 };
 
-export function FilterControls({ accounts }: FilterControlsProps) {
+type FilterControlsProps = {
+  accounts: Account[];
+  categories: Category[];
+};
+
+export function FilterControls({ accounts, categories }: FilterControlsProps) {
   const { filters, setFilters } = useTransactionFilters();
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
   const [showDateDropdown, setShowDateDropdown] = useState(false);
   const [showCustomDateInputs, setShowCustomDateInputs] = useState(false);
+  const [showCategoryDropdown, setShowCategoryDropdown] = useState(false);
 
   const handleAccountToggle = (accountId: string) => {
     const currentAccounts = filters.accounts;
@@ -87,6 +98,11 @@ export function FilterControls({ accounts }: FilterControlsProps) {
     : filters.dateFrom || filters.dateTo
       ? "Custom range"
       : "All time";
+
+  const selectedCategory = categories.find((c) => c.id === filters.categoryId) ?? null;
+
+  const expenseCategories = categories.filter((c) => c.type === "EXPENSE");
+  const incomeCategories = categories.filter((c) => c.type === "INCOME");
 
   return (
     <div className="flex flex-wrap gap-2">
@@ -246,6 +262,91 @@ export function FilterControls({ accounts }: FilterControlsProps) {
                     />
                   </div>
                 </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Category filter */}
+      <div className="relative">
+        <button
+          onClick={() => setShowCategoryDropdown(!showCategoryDropdown)}
+          className={cn(
+            "inline-flex items-center gap-2 px-4 py-2 rounded-lg border text-sm",
+            "transition-colors",
+            filters.categoryId
+              ? "bg-primary/10 text-primary border-primary"
+              : "bg-background border-input hover:bg-muted"
+          )}
+        >
+          <Tag className="h-4 w-4" />
+          {selectedCategory ? (
+            <CategoryBadge category={selectedCategory} size="sm" />
+          ) : (
+            <span>All categories</span>
+          )}
+          <ChevronDown className="h-4 w-4" />
+        </button>
+
+        {showCategoryDropdown && (
+          <>
+            <div
+              className="fixed inset-0 z-30"
+              onClick={() => setShowCategoryDropdown(false)}
+            />
+            <div className="absolute top-full left-0 mt-2 w-64 bg-background border rounded-lg shadow-lg z-40 p-2 max-h-80 overflow-y-auto">
+              {/* All categories (clear) */}
+              <button
+                onClick={() => {
+                  setFilters({ categoryId: "" });
+                  setShowCategoryDropdown(false);
+                }}
+                className="w-full text-left px-3 py-2 hover:bg-muted rounded text-sm text-muted-foreground"
+              >
+                All categories
+              </button>
+
+              {/* Expense section */}
+              {expenseCategories.length > 0 && (
+                <>
+                  <div className="px-3 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Expense
+                  </div>
+                  {expenseCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => {
+                        setFilters({ categoryId: category.id });
+                        setShowCategoryDropdown(false);
+                      }}
+                      className="w-full text-left px-3 py-2 hover:bg-muted rounded"
+                    >
+                      <CategoryBadge category={category} size="sm" />
+                    </button>
+                  ))}
+                </>
+              )}
+
+              {/* Income section */}
+              {incomeCategories.length > 0 && (
+                <>
+                  <div className="px-3 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                    Income
+                  </div>
+                  {incomeCategories.map((category) => (
+                    <button
+                      key={category.id}
+                      onClick={() => {
+                        setFilters({ categoryId: category.id });
+                        setShowCategoryDropdown(false);
+                      }}
+                      className="w-full text-left px-3 py-2 hover:bg-muted rounded"
+                    >
+                      <CategoryBadge category={category} size="sm" />
+                    </button>
+                  ))}
+                </>
               )}
             </div>
           </>

@@ -53,6 +53,28 @@ export default async function TransactionsPage() {
       (acc.rawData as any)?.connection?.name || "Unknown Bank",
   }));
 
+  // Get all non-archived categories for category badges and picker
+  const rawCategories = await prisma.category.findMany({
+    where: { isArchived: false },
+    orderBy: [{ type: "asc" }, { sortOrder: "asc" }],
+    select: {
+      id: true,
+      name: true,
+      type: true,
+      icon: true,
+      color: true,
+    },
+  });
+
+  // Serialize categories (no BigInt fields, just ensure type is string)
+  const categories = rawCategories.map((cat) => ({
+    id: cat.id,
+    name: cat.name,
+    type: cat.type,
+    icon: cat.icon,
+    color: cat.color,
+  }));
+
   // Query pending transfer candidates (confidence >= 50% and < 80%, not yet approved)
   const pendingTransfers = await prisma.transaction.findMany({
     where: {
@@ -104,6 +126,7 @@ export default async function TransactionsPage() {
               hasMore={hasMore}
               summary={serializedSummary}
               accounts={accounts}
+              categories={categories}
             />
           </div>
         </div>

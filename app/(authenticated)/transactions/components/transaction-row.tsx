@@ -13,20 +13,32 @@ import { cn } from "@/src/lib/utils";
 import type { TransactionWithDetails } from "@/src/services/transactions/transaction-types";
 import { TransferBadge } from "./transfer-badge";
 import { useDebouncedValue } from "@/src/lib/hooks/use-debounced-value";
-import { updateTransactionNotes, toggleTransferStatus } from "../actions";
+import { updateTransactionNotes, toggleTransferStatus, assignCategory } from "../actions";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
+import { CategoryBadge } from "@/app/(authenticated)/categories/components/category-badge";
+import { CategoryPicker } from "@/app/(authenticated)/categories/components/category-picker";
+
+type Category = {
+  id: string;
+  name: string;
+  type: string;
+  icon: string | null;
+  color: string | null;
+};
 
 type TransactionRowProps = {
   transaction: TransactionWithDetails;
   isExpanded: boolean;
   onClick: () => void;
+  categories: Category[];
 };
 
 export default function TransactionRow({
   transaction,
   isExpanded,
   onClick,
+  categories,
 }: TransactionRowProps) {
   // Local state for notes and transfer status (for expanded view)
   const [notes, setNotes] = useState(transaction.overlay?.notes || "");
@@ -36,6 +48,10 @@ export default function TransactionRow({
   );
   const [isTransfer, setIsTransfer] = useState(
     transaction.overlay?.isTransfer || false
+  );
+  // Local state for category (optimistic update)
+  const [categoryId, setCategoryId] = useState<string | null>(
+    transaction.overlay?.categoryId ?? null
   );
 
   // Debounce notes for autosave
@@ -115,6 +131,35 @@ export default function TransactionRow({
       );
       // Revert on error
       setIsTransfer(!newStatus);
+    }
+  }
+
+  // Derive current category from local state
+  const currentCategory = categories.find((c) => c.id === categoryId) ?? null;
+
+  /**
+   * Assign category with optimistic update
+   */
+  async function handleCategoryChange(newCategoryId: string | null) {
+    const prevCategoryId = categoryId;
+    setCategoryId(newCategoryId); // Optimistic update
+
+    try {
+      const result = await assignCategory({
+        transactionId: transaction.id,
+        categoryId: newCategoryId,
+      });
+
+      if (!result.success) {
+        throw new Error(result.error || "Failed to assign category");
+      }
+    } catch (error) {
+      console.error("Error assigning category:", error);
+      toast.error(
+        error instanceof Error ? error.message : "Failed to assign category"
+      );
+      // Revert on error
+      setCategoryId(prevCategoryId);
     }
   }
 
@@ -203,8 +248,14 @@ export default function TransactionRow({
             {isPositive ? "+" : "-"}
             {formattedAmount}
           </div>
-          <div className="mt-1 px-2 py-0.5 bg-muted rounded text-xs text-muted-foreground inline-block">
-            Uncategorized
+          <div className="mt-1">
+            {currentCategory ? (
+              <CategoryBadge category={currentCategory} size="sm" />
+            ) : (
+              <span className="px-2 py-0.5 bg-muted rounded text-xs text-muted-foreground inline-block">
+                Uncategorized
+              </span>
+            )}
           </div>
         </div>
       </button>
@@ -278,6 +329,19 @@ export default function TransactionRow({
           </span>
         </div>
       )}
+
+      {/* Category field */}
+      <div
+        className="flex items-center gap-3"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="text-sm text-muted-foreground">Category:</span>
+        <CategoryPicker
+          categories={categories}
+          value={categoryId}
+          onChange={handleCategoryChange}
+        />
+      </div>
 
       {/* Notes field */}
       <div className="space-y-2">

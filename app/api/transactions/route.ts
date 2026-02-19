@@ -18,6 +18,7 @@ const querySchema = z.object({
   dateFrom: z.string().datetime().optional(),
   dateTo: z.string().datetime().optional(),
   transfersOnly: z.coerce.boolean().optional(),
+  categoryId: z.string().optional(),
 });
 
 /**
@@ -38,6 +39,7 @@ export async function GET(request: NextRequest) {
       dateFrom: searchParams.get("dateFrom") || undefined,
       dateTo: searchParams.get("dateTo") || undefined,
       transfersOnly: searchParams.get("transfersOnly") || undefined,
+      categoryId: searchParams.get("categoryId") || undefined,
     };
 
     const validatedParams = querySchema.parse(rawParams);
@@ -64,6 +66,7 @@ export async function GET(request: NextRequest) {
       dateFrom,
       dateTo,
       transfersOnly: validatedParams.transfersOnly,
+      categoryId: validatedParams.categoryId,
     });
 
     // Fetch summary with same filters (only on initial fetch, not pagination)
@@ -75,6 +78,7 @@ export async function GET(request: NextRequest) {
         dateFrom,
         dateTo,
         transfersOnly: validatedParams.transfersOnly,
+        categoryId: validatedParams.categoryId,
       });
     }
 
