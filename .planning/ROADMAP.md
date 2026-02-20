@@ -101,12 +101,13 @@ Plans:
   4. User defines categorization rules (if merchant contains X, assign category Y)
   5. New transactions are auto-categorized by rules in priority order
   6. User reorders rule priority to control which rule wins for ambiguous match
-**Plans**: 3 plans
+**Plans**: 4 plans
 
 Plans:
 - [ ] 04-01-PLAN.md — Schema migration, seed update, categorization engine + sync integration (Wave 1)
 - [ ] 04-02-PLAN.md — Categories page with category/rule CRUD and drag-and-drop reorder (Wave 2)
 - [ ] 04-03-PLAN.md — Transaction UI: category badge, picker, filter integration (Wave 3)
+- [ ] 04-04-PLAN.md — Gap closure: fix seed on startup, rule list reactivity, picker clipping (Wave 4)
 
 ### Phase 5: Reporting
 **Goal**: Provide monthly spending breakdown by category and month-over-month comparison to answer "where is my money going"
@@ -132,5 +133,5 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 1. Foundation | 0/? | Not started | - |
 | 2. Banking Integration | 0/2 | Not started | - |
 | 3. Transaction Management | 7/8 | Complete    | 2026-02-19 |
-| 4. Categorization | 2/3 | Complete    | 2026-02-19 |
+| 4. Categorization | 3/4 | In Progress | - |
 | 5. Reporting | 0/? | Not started | - |
