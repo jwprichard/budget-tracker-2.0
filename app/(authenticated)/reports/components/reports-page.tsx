@@ -11,6 +11,9 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HeroStats } from "./hero-stats";
+import SpendingDonut from "./spending-donut";
+import MonthlyTrend from "./monthly-trend";
+import CategoryBreakdown from "./category-breakdown";
 import type {
   CategoryBreakdownRow,
   MonthlyTrendPoint,
@@ -99,70 +102,16 @@ export default function ReportsPage({
 
         {/* Chart grid: donut + trend side by side on lg */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-          {/* Spending Breakdown (donut chart — Plan 02 will replace) */}
-          <div className="bg-surface rounded-xl border border-border p-5 shadow-card">
-            <h2 className="text-sm font-medium text-foreground mb-4">
-              Spending Breakdown
-            </h2>
-            <div className="flex items-center justify-center h-60 text-muted-foreground text-sm">
-              Chart coming in Plan 02
-            </div>
-          </div>
-
-          {/* Monthly Trend (bar/line chart — Plan 02 will replace) */}
-          <div className="bg-surface rounded-xl border border-border p-5 shadow-card">
-            <h2 className="text-sm font-medium text-foreground mb-4">
-              Monthly Trend
-            </h2>
-            <div className="flex items-center justify-center h-60 text-muted-foreground text-sm">
-              Chart coming in Plan 02
-            </div>
-          </div>
+          <SpendingDonut data={categoryBreakdown} totalCents={totalSpentCents} />
+          <MonthlyTrend data={monthlyTrend} />
         </div>
 
-        {/* Category Breakdown table (Plan 02 will replace) */}
-        <div className="bg-surface rounded-xl border border-border p-5 shadow-card">
-          <h2 className="text-sm font-medium text-foreground mb-4">
-            Category Breakdown
-          </h2>
-          {categoryBreakdown.length === 0 ? (
-            <p className="text-muted-foreground text-sm py-6 text-center">
-              No spending data for this month
-            </p>
-          ) : (
-            <div className="space-y-2">
-              {categoryBreakdown.map((row, i) => (
-                <div
-                  key={row.categoryId ?? `uncategorized-${i}`}
-                  className="flex items-center justify-between py-2 border-b border-border last:border-0"
-                >
-                  <div className="flex items-center gap-2">
-                    {row.categoryColor && (
-                      <div
-                        className="h-3 w-3 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: row.categoryColor }}
-                      />
-                    )}
-                    <span className="text-sm text-foreground">
-                      {row.categoryIcon ? `${row.categoryIcon} ` : ""}
-                      {row.categoryName ?? "Uncategorized"}
-                    </span>
-                    <span className="text-xs text-muted-foreground">
-                      ({row.transactionCount} txn
-                      {row.transactionCount !== 1 ? "s" : ""})
-                    </span>
-                  </div>
-                  <span className="text-sm font-medium text-foreground financial-number">
-                    {new Intl.NumberFormat("en-NZ", {
-                      style: "currency",
-                      currency: "NZD",
-                    }).format(row.totalCents / 100)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        {/* Category Breakdown with inline transaction expand */}
+        <CategoryBreakdown
+          data={categoryBreakdown}
+          totalCents={totalSpentCents}
+          selectedMonth={selectedMonth}
+        />
       </div>
     </div>
   );
