@@ -1,9 +1,10 @@
 ---
-status: resolved
+status: complete
 phase: 04-categorization
 source: 04-01-SUMMARY.md, 04-02-SUMMARY.md, 04-03-SUMMARY.md
 started: 2026-02-20T12:00:00Z
-updated: 2026-02-20T13:00:00Z
+updated: 2026-02-21T00:00:00Z
+retest: 2026-02-21T00:00:00Z
 ---
 
 ## Current Test
@@ -17,6 +18,7 @@ expected: Navigate to /categories. You should see 13 expense categories and 4 in
 result: issue
 reported: "I can navigate to the categories but there is no pre filled data"
 severity: major
+retest: pass
 
 ### 2. Create Custom Category
 expected: On /categories, click to create a new category. Fill in name, select type (expense/income), choose an emoji and color. Submit. The new category appears in the appropriate section without a lock icon.
@@ -35,6 +37,7 @@ expected: Switch to the Rules tab. Create a new rule with a merchant match text 
 result: issue
 reported: "I can create one, but I need to refresh to see it appear"
 severity: major
+retest: pass
 
 ### 6. Drag-and-Drop Rule Reorder
 expected: On the Rules tab, grab a rule by its grip handle and drag it to a different position. The order updates visually and persists after page reload.
@@ -49,6 +52,7 @@ expected: Click to expand a transaction row. A CategoryPicker dropdown appears. 
 result: issue
 reported: "The dropdown is more of a pill since uncategorised is picked. Search works but can't scroll through categories"
 severity: major
+retest: pass
 
 ### 9. Clear Category Assignment
 expected: Expand a categorized transaction. Open the CategoryPicker and select "No category". The badge reverts to "Uncategorized" immediately.
@@ -66,7 +70,7 @@ result: pass
 
 total: 11
 passed: 8
-issues: 3
+issues: 3 (all 3 retested: pass)
 pending: 0
 skipped: 0
 
