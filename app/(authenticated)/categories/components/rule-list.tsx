@@ -8,7 +8,7 @@
  * Debounces the save to avoid rapid-fire server calls during drag.
  */
 
-import { useState, useId, useRef } from "react";
+import { useState, useId, useRef, useEffect } from "react";
 import {
   DndContext,
   PointerSensor,
@@ -52,6 +52,12 @@ type RuleListProps = {
 export function RuleList({ initialRules, categories }: RuleListProps) {
   const [rules, setRules] = useState(initialRules);
   const [showCreateForm, setShowCreateForm] = useState(false);
+
+  // Sync local state when server re-renders with fresh initialRules after revalidatePath
+  useEffect(() => {
+    setRules(initialRules);
+  }, [initialRules]);
+
   const dndId = useId();
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
