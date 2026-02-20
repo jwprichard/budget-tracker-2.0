@@ -36,8 +36,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Reporting
 
-- [ ] **REPT-01**: User can view monthly spending breakdown by category
-- [ ] **REPT-02**: User can compare spending between current and previous month
+- [x] **REPT-01**: User can view monthly spending breakdown by category
+- [x] **REPT-02**: User can compare spending between current and previous month
 
 ### Foundation
 
@@ -119,8 +119,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | CATG-04 | Phase 4 | Complete |
 | CATG-05 | Phase 4 | Complete |
 | CATG-06 | Phase 4 | Complete |
-| REPT-01 | Phase 5 | Pending |
-| REPT-02 | Phase 5 | Pending |
+| REPT-01 | Phase 5 | Complete |
+| REPT-02 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 25 total

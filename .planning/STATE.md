@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-17)
 
 **Core value:** Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
-**Current focus:** Phase 4: Categorization
+**Current focus:** Phase 5: Reporting
 
 ## Current Position
 
-Phase: 4 of 5 (Categorization)
-Plan: 4 of 4 in current phase
-Status: Phase Complete
-Last activity: 2026-02-20 — Completed 04-04-PLAN.md (gap closure: auto-seed categories, reactive rule list, CategoryPicker portal)
+Phase: 5 of 5 (Reporting)
+Plan: 1 of 2 in current phase
+Status: In Progress
+Last activity: 2026-02-21 — Completed 05-01-PLAN.md (report query service, recharts install, reports page with hero stats and month picker)
 
-Progress: [██████████] 98% (Phase 4 complete — all 4 plans done, UAT gaps resolved)
+Progress: [██████████] 99% (Phase 5 in progress — 1 of 2 plans done)
 
 ## Performance Metrics
 
@@ -44,6 +44,7 @@ Progress: [██████████] 98% (Phase 4 complete — all 4 plans
 | Phase 04-categorization P02 | 3 | 2 tasks | 9 files |
 | Phase 04-categorization P03 | 3 | 2 tasks | 10 files |
 | Phase 04-categorization P04 | 1 | 2 tasks | 3 files |
+| Phase 05 P01 | 3 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -141,6 +142,10 @@ Recent decisions affecting current work:
 - [Phase 04-categorization 04-04]: React portal (createPortal to document.body) chosen over CSS overrides to escape virtualizer's contain:strict — modifying third-party library internals would be fragile
 - [Phase 04-categorization 04-04]: useEffect([initialRules]) in RuleList bridges server revalidatePath re-render to local client state — prop-sync pattern
 - [Phase 04-categorization 04-04]: prisma db seed added to Dockerfile.dev CMD (runtime) using upsert semantics — idempotent, safe for repeated container starts
+- [Phase 05]: recharts@^2.15 pinned to 2.x — 3.x has confirmed PieChart Label bug
+- [Phase 05]: LEFT JOIN overlay/category in getCategoryBreakdown so uncategorized transactions form their own bucket rather than being dropped
+- [Phase 05]: BigInt converted to number in query service layer (not server component) for clean typed props
+- [Phase 05]: Promise.all for parallel data fetching in reports page server component
 
 ### Pending Todos
 
@@ -161,8 +166,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-20
-Stopped at: Completed 04-04-PLAN.md (gap closure: auto-seed categories on startup, reactive rule list, CategoryPicker portal)
-Resume file: .planning/phases/04-categorization/04-04-PLAN.md
+Last session: 2026-02-21
+Stopped at: Completed 05-01-PLAN.md (report query service, recharts install, reports page with hero stats and month picker)
+Resume file: .planning/phases/05-reporting/05-02-PLAN.md
 
 **Phase 4 complete:** All 4 plans executed (3 original + 1 gap closure). Categorization with flat category model, drag-and-drop rule ordering, rule CRUD, archive/unarchive, category badge on transaction rows, CategoryPicker in expanded view, assignCategory action, category filter chip, auto-seed on container startup, reactive rule list via prop-sync useEffect, and CategoryPicker clipping fix via React portal.
+
+**Phase 5 (Reporting) in progress:** 05-01 complete — recharts@^2.15 installed, $queryRaw report query service (getCategoryBreakdown, getMonthlyTrend, getMonthIncome), /reports page with hero stats (total spent, biggest category, MoM comparison), URL-driven month picker via nuqs, loading skeleton, and placeholder chart slots ready for Plan 02.
