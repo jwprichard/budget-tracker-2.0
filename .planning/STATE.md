@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 4 of 5 (Categorization)
-Plan: 3 of 3 in current phase
-Status: In Progress
-Last activity: 2026-02-20 — Completed 04-03-PLAN.md (category badge on transaction rows, CategoryPicker in expanded view, assignCategory action, category filter chip)
+Plan: 4 of 4 in current phase
+Status: Phase Complete
+Last activity: 2026-02-20 — Completed 04-04-PLAN.md (gap closure: auto-seed categories, reactive rule list, CategoryPicker portal)
 
-Progress: [█████████-] 93% (Phase 3 complete, Phase 4 all 3 plans complete)
+Progress: [██████████] 98% (Phase 4 complete — all 4 plans done, UAT gaps resolved)
 
 ## Performance Metrics
 
@@ -43,6 +43,7 @@ Progress: [█████████-] 93% (Phase 3 complete, Phase 4 all 3 pl
 | Phase 04-categorization P01 | 2 | 2 tasks | 5 files |
 | Phase 04-categorization P02 | 3 | 2 tasks | 9 files |
 | Phase 04-categorization P03 | 3 | 2 tasks | 10 files |
+| Phase 04-categorization P04 | 1 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -137,6 +138,9 @@ Recent decisions affecting current work:
 - [Phase 04-categorization 04-03]: CategoryPicker uses same backdrop/z-index pattern as FilterControls (fixed inset-0 z-30, panel z-40)
 - [Phase 04-categorization 04-03]: assignCategory does NOT call revalidatePath — UI updates optimistically via local state (same as notes pattern)
 - [Phase 04-categorization 04-03]: Categories fetched in server component page.tsx and passed as props — no client-side fetches, no waterfall
+- [Phase 04-categorization 04-04]: React portal (createPortal to document.body) chosen over CSS overrides to escape virtualizer's contain:strict — modifying third-party library internals would be fragile
+- [Phase 04-categorization 04-04]: useEffect([initialRules]) in RuleList bridges server revalidatePath re-render to local client state — prop-sync pattern
+- [Phase 04-categorization 04-04]: prisma db seed added to Dockerfile.dev CMD (runtime) using upsert semantics — idempotent, safe for repeated container starts
 
 ### Pending Todos
 
@@ -158,7 +162,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-20
-Stopped at: Completed 04-03-PLAN.md (category badge on rows, CategoryPicker, assignCategory, category filter chip)
-Resume file: .planning/phases/04-categorization/04-03-PLAN.md
+Stopped at: Completed 04-04-PLAN.md (gap closure: auto-seed categories on startup, reactive rule list, CategoryPicker portal)
+Resume file: .planning/phases/04-categorization/04-04-PLAN.md
 
-**Phase 3 complete:** All 8 plans executed (3 original + 5 gap closure). Transaction management with backend data layer, virtualized list UI, comprehensive search/filter functionality, transaction row morphing, dynamic summary updates, scroll UX fixes, search input focus preservation, filter bar layout collapse, virtualizer gap consistency, accurate pinned date header, removed counterproductive virtualizer.measure() cache wipe, and always-rendered scroll container for persistent scroll listeners.
+**Phase 4 complete:** All 4 plans executed (3 original + 1 gap closure). Categorization with flat category model, drag-and-drop rule ordering, rule CRUD, archive/unarchive, category badge on transaction rows, CategoryPicker in expanded view, assignCategory action, category filter chip, auto-seed on container startup, reactive rule list via prop-sync useEffect, and CategoryPicker clipping fix via React portal.
