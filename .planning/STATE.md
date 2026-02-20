@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 ## Current Position
 
 Phase: 5 of 5 (Reporting)
-Plan: 1 of 2 in current phase
-Status: In Progress
-Last activity: 2026-02-21 — Completed 05-01-PLAN.md (report query service, recharts install, reports page with hero stats and month picker)
+Plan: 2 of 2 in current phase
+Status: Complete
+Last activity: 2026-02-21 — Completed 05-02-PLAN.md (donut chart, monthly trend area chart, category breakdown with inline transaction expand)
 
-Progress: [██████████] 99% (Phase 5 in progress — 1 of 2 plans done)
+Progress: [██████████] 100% (All phases complete)
 
 ## Performance Metrics
 
@@ -45,6 +45,7 @@ Progress: [██████████] 99% (Phase 5 in progress — 1 of 2 p
 | Phase 04-categorization P03 | 3 | 2 tasks | 10 files |
 | Phase 04-categorization P04 | 1 | 2 tasks | 3 files |
 | Phase 05 P01 | 3 | 2 tasks | 6 files |
+| Phase 05 P02 | 2 | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -146,6 +147,9 @@ Recent decisions affecting current work:
 - [Phase 05]: LEFT JOIN overlay/category in getCategoryBreakdown so uncategorized transactions form their own bucket rather than being dropped
 - [Phase 05]: BigInt converted to number in query service layer (not server component) for clean typed props
 - [Phase 05]: Promise.all for parallel data fetching in reports page server component
+- [Phase 05-02]: Absolute-positioned div for donut center text avoids recharts Label bug
+- [Phase 05-02]: Prisma top-level OR with nested relation filters for uncategorized query (not OR inside overlay field)
+- [Phase 05-02]: undefined sentinel for no-expansion vs null for uncategorized expansion (null is valid categoryId in breakdown)
 
 ### Pending Todos
 
@@ -167,9 +171,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-21
-Stopped at: Completed 05-01-PLAN.md (report query service, recharts install, reports page with hero stats and month picker)
-Resume file: .planning/phases/05-reporting/05-02-PLAN.md
+Stopped at: Completed 05-02-PLAN.md (donut chart, monthly trend area chart, category breakdown with inline transaction expand)
+Resume file: none — all plans complete
 
-**Phase 4 complete:** All 4 plans executed (3 original + 1 gap closure). Categorization with flat category model, drag-and-drop rule ordering, rule CRUD, archive/unarchive, category badge on transaction rows, CategoryPicker in expanded view, assignCategory action, category filter chip, auto-seed on container startup, reactive rule list via prop-sync useEffect, and CategoryPicker clipping fix via React portal.
-
-**Phase 5 (Reporting) in progress:** 05-01 complete — recharts@^2.15 installed, $queryRaw report query service (getCategoryBreakdown, getMonthlyTrend, getMonthIncome), /reports page with hero stats (total spent, biggest category, MoM comparison), URL-driven month picker via nuqs, loading skeleton, and placeholder chart slots ready for Plan 02.
+**Phase 5 complete (ALL PHASES COMPLETE):** 05-02 done — SpendingDonut (Recharts PieChart with per-category DB colors, absolute-positioned center total, side legend), MonthlyTrend (AreaChart with teal gradient, compact YAxis), CategoryBreakdown (interactive list with color dots, expand/collapse, inline transaction list via server action), CategoryTransactions (useEffect fetch, skeleton, View all link). All three charts wired into reports-page.tsx replacing placeholder slots. TypeScript clean, 5 files created, 1 modified.

@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [ ] **Phase 2: Banking Integration** - Connect to Akahu and sync transactions
 - [x] **Phase 3: Transaction Management** - Display, search, and manage imported transactions (completed 2026-02-19)
 - [x] **Phase 4: Categorization** - Rules-based auto-categorization with manual override (completed 2026-02-19)
-- [ ] **Phase 5: Reporting** - Monthly spending breakdown and insights
+- [x] **Phase 5: Reporting** - Monthly spending breakdown and insights (completed 2026-02-20)
 
 ## Phase Details
 
@@ -135,4 +135,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. Banking Integration | 0/2 | Not started | - |
 | 3. Transaction Management | 7/8 | Complete    | 2026-02-19 |
 | 4. Categorization | 3/4 | In Progress | - |
-| 5. Reporting | 1/2 | In Progress|  |
+| 5. Reporting | 2/2 | Complete   | 2026-02-20 |
