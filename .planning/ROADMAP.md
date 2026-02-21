@@ -118,11 +118,12 @@ Plans:
   2. User compares current month spending to previous month
   3. User filters reports by date range
   4. Reports exclude transfers and only show categorized spending
-**Plans**: 2 plans
+**Plans**: 3 plans
 
 Plans:
 - [ ] 05-01-PLAN.md — Data layer + page foundation (Wave 1)
 - [ ] 05-02-PLAN.md — Charts + category breakdown (Wave 2)
+- [ ] 05-03-PLAN.md — Gap closure: fix uncategorized "View all" link filtering (Wave 3)
 
 ## Progress
 
@@ -135,4 +136,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 2. Banking Integration | 0/2 | Not started | - |
 | 3. Transaction Management | 7/8 | Complete    | 2026-02-19 |
 | 4. Categorization | 3/4 | In Progress | - |
-| 5. Reporting | 2/2 | Complete    | 2026-02-20 |
+| 5. Reporting | 2/3 | In Progress | - |
