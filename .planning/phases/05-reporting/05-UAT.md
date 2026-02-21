@@ -1,5 +1,5 @@
 ---
-status: complete
+status: diagnosed
 phase: 05-reporting
 source: 05-01-SUMMARY.md, 05-02-SUMMARY.md
 started: 2026-02-21T12:00:00Z
@@ -61,7 +61,13 @@ skipped: 0
   reason: "User reported: Fail, works for other categories, but not the Uncategorised one."
   severity: major
   test: 8
-  root_cause: ""
-  artifacts: []
-  missing: []
+  root_cause: "When categoryId is null (uncategorized), the link omits categoryId param entirely, making it indistinguishable from 'no category filter'. URL navigates to /transactions?dateFrom=X&dateTo=Y which shows ALL transactions instead of only uncategorized ones."
+  artifacts:
+    - path: "app/(authenticated)/reports/components/category-transactions.tsx"
+      issue: "Lines 44-47: null categoryId case omits param instead of using sentinel value"
+    - path: "src/services/transactions/transaction-query-service.ts"
+      issue: "Lines 104-110: no handling for uncategorized filter — only filters when categoryId is truthy string"
+  missing:
+    - "Use __uncategorized__ sentinel in link URL for null categoryId case"
+    - "Add special handling in transaction-query-service to filter overlay is null OR overlay.categoryId is null when sentinel received"
   debug_session: ""
