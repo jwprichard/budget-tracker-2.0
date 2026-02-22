@@ -101,7 +101,15 @@ function buildWhereClause(
   }
 
   // Filter by category (via overlay.categoryId)
-  if (params.categoryId) {
+  // Special sentinel "__uncategorized__" filters for transactions with no category assigned
+  if (params.categoryId === "__uncategorized__") {
+    conditions.push({
+      OR: [
+        { overlay: { is: null } },
+        { overlay: { categoryId: null } },
+      ],
+    });
+  } else if (params.categoryId) {
     conditions.push({
       overlay: {
         categoryId: params.categoryId,

@@ -44,7 +44,7 @@ export default function CategoryTransactions({
   const viewAllHref =
     categoryId !== null
       ? `/transactions?categoryId=${categoryId}&dateFrom=${dateFrom}&dateTo=${dateTo}`
-      : `/transactions?dateFrom=${dateFrom}&dateTo=${dateTo}`;
+      : `/transactions?categoryId=__uncategorized__&dateFrom=${dateFrom}&dateTo=${dateTo}`;
 
   if (loading) {
     return (
