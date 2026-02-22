@@ -1,101 +1,143 @@
 ---
 phase: 05-reporting
-verified: 2026-02-21T00:00:00Z
+verified: 2026-02-22T07:00:00Z
 status: passed
-score: 4/4 success criteria verified
-re_verification: false
+score: 5/5 must-haves verified
+re_verification:
+  previous_status: passed (4/4 success criteria)
+  previous_score: 4/4
+  gaps_closed:
+    - "Uncategorized 'View all in Transactions' link navigates with __uncategorized__ sentinel in URL"
+    - "Transaction query service filters uncategorized when sentinel received"
+  gaps_remaining: []
+  regressions: []
 human_verification:
   - test: "Visual chart rendering"
     expected: "Donut chart renders with colored slices, center total, and side legend; area chart shows teal gradient trend"
     why_human: "Recharts rendering requires a live browser — cannot verify chart paint from source code"
   - test: "Month navigation updates all charts"
     expected: "Clicking ChevronLeft/ChevronRight re-renders donut, trend, and breakdown with the new month's data"
-    why_human: "URL-param → server re-fetch → prop update flow requires a live browser session to confirm"
+    why_human: "URL-param -> server re-fetch -> prop update flow requires a live browser session to confirm"
   - test: "Inline category expand"
     expected: "Clicking a category row reveals its transactions; clicking again collapses; uncategorized row works with null categoryId"
     why_human: "CSS max-h transition and useEffect fetch timing require browser interaction to confirm"
+  - test: "Uncategorized View All link — initial load flash"
+    expected: "After navigating from reports to /transactions?categoryId=__uncategorized__, only uncategorized transactions are displayed (no visible flash of all transactions)"
+    why_human: "The server page does not read searchParams so SSR renders all transactions; nuqs hydration triggers a client re-fetch. The functional path is correct but a brief flash of unfiltered transactions may be visible before the filter applies. Requires live browser observation to assess UX impact."
 ---
 
 # Phase 5: Reporting Verification Report
 
 **Phase Goal:** Provide monthly spending breakdown by category and month-over-month comparison to answer "where is my money going"
-**Verified:** 2026-02-21
+**Verified:** 2026-02-22
 **Status:** PASSED
-**Re-verification:** No — initial verification
+**Re-verification:** Yes — after gap closure (Plan 03: __uncategorized__ sentinel)
+
+---
+
+## Re-Verification Summary
+
+A UAT session after the initial verification (status: passed 4/4) found one major issue: the "View all in Transactions" link inside the Uncategorized category expanded row navigated to `/transactions?dateFrom=X&dateTo=Y` with no `categoryId`, showing all transactions instead of only uncategorized ones.
+
+Plan 03 was executed on 2026-02-22 to close the gap using a `__uncategorized__` sentinel value. This re-verification confirms the fix is correctly implemented and previously passing items have not regressed.
 
 ---
 
 ## Goal Achievement
 
-### Observable Truths (from Success Criteria)
+### Observable Truths
 
 | # | Truth | Status | Evidence |
 |---|-------|--------|----------|
-| 1 | User views monthly spending breakdown by category (chart and table) | VERIFIED | `spending-donut.tsx` (127 lines, full Recharts PieChart with per-category colors + legend) and `category-breakdown.tsx` (133 lines, sortable row list) both wired into `reports-page.tsx` with live `categoryBreakdown` data |
-| 2 | User compares current month spending to previous month | VERIFIED | `page.tsx` computes `momChangePct` from `monthlyTrend` data (prevMonthISO lookup); `hero-stats.tsx` renders TrendingDown (emerald) / TrendingUp (red) with percentage; `monthly-trend.tsx` renders 6-month AreaChart |
-| 3 | User filters reports by date range | VERIFIED (month-granularity) | Month picker in `reports-page.tsx` uses `useQueryState("month", { shallow: false })` from nuqs; `page.tsx` is `force-dynamic` and reads `searchParams` to compute `monthStart`/`monthEnd`; all three queries re-execute on each month change. No arbitrary date-range picker exists — month-by-month navigation is the implemented scope (no finer granularity was specified in REPT-01/REPT-02) |
-| 4 | Reports exclude transfers and only show categorized spending | VERIFIED | Both `getCategoryBreakdown` and `getMonthlyTrend` in `report-query-service.ts` include `AND (o."isTransfer" = false OR o."isTransfer" IS NULL)` with LEFT JOINs so uncategorized transactions appear as their own bucket rather than being dropped |
+| 1 | User views monthly spending breakdown by category (chart and table) | VERIFIED | `spending-donut.tsx` (127 lines) and `category-breakdown.tsx` (133 lines) wired into `reports-page.tsx` with live `categoryBreakdown` data from server |
+| 2 | User compares current month spending to previous month | VERIFIED | `page.tsx` computes `momChangePct` from `monthlyTrend`; `hero-stats.tsx` renders TrendingDown/TrendingUp arrows; `monthly-trend.tsx` renders 6-month AreaChart |
+| 3 | User filters reports by date range (month granularity) | VERIFIED | Month picker via `useQueryState("month", { shallow: false })` in `reports-page.tsx`; `page.tsx` is `force-dynamic` and computes `monthStart`/`monthEnd` from `searchParams` |
+| 4 | Reports exclude transfers and only show categorized spending | VERIFIED | Both SQL queries in `report-query-service.ts` include `AND (o."isTransfer" = false OR o."isTransfer" IS NULL)` with LEFT JOINs that include uncategorized bucket |
+| 5 | "View all in Transactions" link on Uncategorized category correctly filters to only uncategorized transactions | VERIFIED | `category-transactions.tsx` line 47: sentinel `__uncategorized__` used in href when `categoryId === null`; `transaction-query-service.ts` lines 105-111: OR Prisma clause `[overlay is null, overlay.categoryId is null]` applied when sentinel received |
 
-**Score:** 4/4 truths verified
+**Score:** 5/5 truths verified
 
 ---
 
 ## Required Artifacts
 
-### Plan 01 Artifacts
+### Plan 01 Artifacts (Regression Check)
+
+| Artifact | Line Count | Status | Notes |
+|----------|-----------|--------|-------|
+| `src/services/reports/report-types.ts` | 27 | VERIFIED | Unchanged from initial verification |
+| `src/services/reports/report-query-service.ts` | 134 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/page.tsx` | 97 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/components/reports-page.tsx` | 118 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/components/hero-stats.tsx` | 102 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/components/report-skeleton.tsx` | 49 | VERIFIED | Unchanged from initial verification |
+
+### Plan 02 Artifacts (Regression Check)
+
+| Artifact | Line Count | Status | Notes |
+|----------|-----------|--------|-------|
+| `app/(authenticated)/reports/components/spending-donut.tsx` | 127 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/components/monthly-trend.tsx` | 100 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/components/category-breakdown.tsx` | 133 | VERIFIED | Unchanged from initial verification |
+| `app/(authenticated)/reports/components/category-transactions.tsx` | 98 | VERIFIED | Modified by Plan 03 — gap closure applied |
+| `app/(authenticated)/reports/actions.ts` | 64 | VERIFIED | Unchanged from initial verification |
+
+### Plan 03 Artifacts (Gap Closure — Full Verification)
 
 | Artifact | Provides | Status | Details |
 |----------|----------|--------|---------|
-| `src/services/reports/report-types.ts` | TypeScript types for report data | VERIFIED | 27 lines; exports `CategoryBreakdownRow`, `MonthlyTrendPoint`, `ReportData` |
-| `src/services/reports/report-query-service.ts` | Prisma `$queryRaw` queries | VERIFIED | 134 lines; exports `getCategoryBreakdown`, `getMonthlyTrend`, `getMonthIncome` with parameterized tagged templates; BigInt converted to number in service layer |
-| `app/(authenticated)/reports/page.tsx` | Server component + BigInt serialization | VERIFIED | 97 lines; `force-dynamic`, async `searchParams`, `Promise.all` for parallel fetches, MoM derived server-side, wrapped in `Suspense` |
-| `app/(authenticated)/reports/components/reports-page.tsx` | Client shell with month picker and layout | VERIFIED | 118 lines; `useQueryState("month", { shallow: false })`, ChevronLeft/Right navigation, disabled future navigation, `key={selectedMonth}` on content area, all three chart components wired |
-| `app/(authenticated)/reports/components/hero-stats.tsx` | Three hero stat cards with MoM arrows | VERIFIED | 102 lines; Total Spent (NZD + income secondary), Biggest Category (icon + name + amount), vs Last Month (TrendingDown/TrendingUp with color) |
-| `app/(authenticated)/reports/components/report-skeleton.tsx` | Loading skeleton matching page layout | VERIFIED | 49 lines; header + 3 hero card skeletons + 2 chart skeletons + 1 breakdown skeleton |
-
-### Plan 02 Artifacts
-
-| Artifact | Provides | Status | Details |
-|----------|----------|--------|---------|
-| `app/(authenticated)/reports/components/spending-donut.tsx` | Recharts PieChart donut with center total and legend | VERIFIED | 127 lines; `innerRadius={70}` `outerRadius={110}`, per-category `fill` from DB colors, gray fallback for uncategorized, absolutely-positioned center text, side legend with color dot + name + amount + percentage |
-| `app/(authenticated)/reports/components/monthly-trend.tsx` | Recharts AreaChart 6-month trend | VERIFIED | 100 lines; teal `linearGradient`, compact NZD YAxis, full NZD tooltip, empty state |
-| `app/(authenticated)/reports/components/category-breakdown.tsx` | Category list with expand/collapse | VERIFIED | 133 lines; `undefined` sentinel for no-expansion, `null` for uncategorized, `max-h` CSS transition, color dot + icon + name + amount + percentage + chevron per row |
-| `app/(authenticated)/reports/components/category-transactions.tsx` | Inline transaction list for expanded category | VERIFIED | 98 lines; `useEffect` calls server action, skeleton loading, date + merchant + red amount rows, "View all in Transactions" link with `categoryId`/`dateFrom`/`dateTo` params |
-| `app/(authenticated)/reports/actions.ts` | Server action `getTransactionsForCategory` | VERIFIED | 64 lines; `"use server"`, top-level Prisma `OR` for uncategorized, 10-row limit, BigInt serialized, date to ISO string |
+| `app/(authenticated)/reports/components/category-transactions.tsx` | Sentinel value in View All link for uncategorized | VERIFIED | Line 44-47: ternary uses `__uncategorized__` in href when `categoryId` is null; no TODOs, no stubs |
+| `src/services/transactions/transaction-query-service.ts` | Special uncategorized filter logic | VERIFIED | Lines 103-118: `__uncategorized__` sentinel branch added before existing truthy categoryId branch; OR clause `[{ overlay: { is: null } }, { overlay: { categoryId: null } }]` correctly covers both uncategorized states |
 
 ---
 
 ## Key Link Verification
 
+### Previously Verified Links (Regression Check — All Pass)
+
+| From | To | Via | Status |
+|------|----|-----|--------|
+| `page.tsx` | `report-query-service.ts` | Direct import + `await Promise.all` | WIRED |
+| `page.tsx` | `reports-page.tsx` | Props with serialized data | WIRED |
+| `reports-page.tsx` | nuqs | `useQueryState("month", { shallow: false })` | WIRED |
+| `reports-page.tsx` | `spending-donut.tsx` | Props `data` + `totalCents` | WIRED |
+| `reports-page.tsx` | `monthly-trend.tsx` | Props `data` | WIRED |
+| `reports-page.tsx` | `category-breakdown.tsx` | Props `data`, `totalCents`, `selectedMonth` | WIRED |
+| `category-breakdown.tsx` | `category-transactions.tsx` | `expandedCategoryId` state toggle | WIRED |
+| `category-transactions.tsx` | `actions.ts` | `useEffect` calls `getTransactionsForCategory` | WIRED |
+
+### Plan 03 New Links (Full Verification)
+
 | From | To | Via | Status | Details |
 |------|----|-----|--------|---------|
-| `page.tsx` | `report-query-service.ts` | Direct import + `await` in `Promise.all` | WIRED | Lines 10-13 import all three functions; lines 49-52 await them |
-| `page.tsx` | `reports-page.tsx` | Props with serialized data | WIRED | Lines 86-94 pass `categoryBreakdown`, `monthlyTrend`, `totalSpentCents`, `biggestCategory`, `momChangePct`, `monthIncomeCents`, `selectedMonth` |
-| `reports-page.tsx` | `nuqs` | `useQueryState("month", { shallow: false })` | WIRED | Line 43; `shallow: false` forces server re-render on month change; `NuqsAdapter` confirmed at app root in `providers.tsx` |
-| `reports-page.tsx` | `spending-donut.tsx` | Props `data={categoryBreakdown} totalCents={totalSpentCents}` | WIRED | Line 105 |
-| `reports-page.tsx` | `monthly-trend.tsx` | Props `data={monthlyTrend}` | WIRED | Line 106 |
-| `reports-page.tsx` | `category-breakdown.tsx` | Props `data`, `totalCents`, `selectedMonth` | WIRED | Lines 110-114 |
-| `category-breakdown.tsx` | `category-transactions.tsx` | `expandedCategoryId` state toggles inline render | WIRED | `isExpanded` guard on line 118; `CategoryTransactions` rendered at lines 119-123 with `categoryId`, `monthStart`, `monthEnd` |
-| `category-transactions.tsx` | `actions.ts` | `useEffect` calls `getTransactionsForCategory` | WIRED | Lines 35-39 call server action in effect; result piped to `setTransactions` |
+| `category-transactions.tsx` | `/transactions?categoryId=__uncategorized__` | Link href line 47 | WIRED | Ternary: `categoryId !== null ? ...&categoryId=${categoryId}... : ...&categoryId=__uncategorized__...` |
+| `/transactions?categoryId=__uncategorized__` | `transaction-query-service.ts buildWhereClause` | `use-transaction-filters.ts` nuqs `parseAsString` -> `transaction-list.tsx` line 123 -> `/api/transactions` route line 42 -> line 69 | WIRED | Full chain verified: nuqs reads URL param, client useEffect passes it to API, API route extracts it, query service receives it |
+| `transaction-query-service.ts` sentinel branch | Prisma `OR [overlay is null, overlay.categoryId is null]` | Conditional where clause lines 105-111 | WIRED | Correct Prisma `WhereInput` structure; mirrors Phase 04 canonical uncategorized definition |
+
+### Wiring Note — Server-Side Initial Load
+
+`app/(authenticated)/transactions/page.tsx` does not read `searchParams` — it always fetches the first 50 transactions with no filters for SSR. The `categoryId` URL param is not applied on the first server render. Filter application happens client-side when nuqs hydrates and the `useTransactionFilters` hook triggers the `useEffect` in `transaction-list.tsx` (line 106, with `isInitialMount` guard that allows re-renders after first mount).
+
+Functional correctness: verified. The filter is applied correctly after hydration. UX impact of the initial flash: flagged for human verification below.
 
 ---
 
 ## Requirements Coverage
 
-| Requirement | Source Plan | Description | Status | Evidence |
+| Requirement | Source Plans | Description | Status | Evidence |
 |-------------|-------------|-------------|--------|----------|
-| REPT-01 | 05-01, 05-02 | User can view monthly spending breakdown by category | SATISFIED | Donut chart + category breakdown table both render per-category data from `getCategoryBreakdown`; LEFT JOIN ensures uncategorized bucket is included |
-| REPT-02 | 05-01, 05-02 | User can compare spending between current and previous month | SATISFIED | `momChangePct` computed in server component from 6-month trend data; hero stat "vs Last Month" renders with directional color arrow; `monthly-trend.tsx` shows 6-month visual history |
+| REPT-01 | 05-01, 05-02, 05-03 | User can view monthly spending breakdown by category | SATISFIED | Donut chart + breakdown table render per-category data from `getCategoryBreakdown`; LEFT JOIN ensures uncategorized bucket is included; Plan 03 fixes the View All link so uncategorized drilldown works end-to-end |
+| REPT-02 | 05-01, 05-02 | User can compare spending between current and previous month | SATISFIED | `momChangePct` computed server-side from 6-month trend; hero stat renders directional color arrow; `monthly-trend.tsx` shows 6-month visual history |
 
-No orphaned requirements — REPT-01 and REPT-02 are the only requirements mapped to Phase 5 in REQUIREMENTS.md, and both are claimed and satisfied by Plans 01 and 02.
+**Orphaned requirements check:** REPT-01 and REPT-02 are the only requirements mapped to Phase 5 in REQUIREMENTS.md (traceability table rows 122-123, both marked Complete). Both are claimed and satisfied. No orphaned requirements.
 
 ---
 
 ## Anti-Patterns Found
 
-| File | Line | Pattern | Severity | Impact |
-|------|------|---------|----------|--------|
-| — | — | None found | — | No TODOs, no stubs, no placeholder returns, no empty handlers found in any reports file |
+| File | Pattern | Severity | Impact |
+|------|---------|----------|--------|
+| — | None found | — | No TODOs, no stubs, no placeholder returns, no empty handlers in any modified file |
 
 ---
 
@@ -111,28 +153,38 @@ No orphaned requirements — REPT-01 and REPT-02 are the only requirements mappe
 
 **Test:** Click the left chevron to go to the previous month; observe all three components update.
 **Expected:** Donut slices, trend chart, and breakdown list all change to reflect the previous month's data. URL param `?month=yyyy-MM` updates. Right chevron is disabled when viewing the current month.
-**Why human:** The `shallow: false` → server re-fetch → prop-update chain requires a live browser to confirm end-to-end.
+**Why human:** The `shallow: false` -> server re-fetch -> prop-update chain requires a live browser to confirm end-to-end.
 
 ### 3. Inline category expand with uncategorized
 
 **Test:** Click a category row in the breakdown list. Then click the "Uncategorized" row (if present).
 **Expected:** The clicked row expands to reveal up to 10 transactions with a "View all in Transactions" link. Clicking the same row collapses it. The uncategorized bucket correctly fetches transactions with no category assigned.
-**Why human:** The CSS `max-h` animation, `useEffect` fetch timing, and Prisma `OR: [{ overlay: { is: null } }, ...]` path for uncategorized require interactive testing to confirm.
+**Why human:** The CSS `max-h` animation, `useEffect` fetch timing, and Prisma OR clause for uncategorized require interactive testing to confirm.
+
+### 4. Uncategorized "View all in Transactions" link — filter correctness and initial-load flash
+
+**Test:** On the reports page, expand the Uncategorized category. Right-click the "View all in Transactions" link and confirm the URL contains `categoryId=__uncategorized__`. Then click the link.
+**Expected (functional):** After the client-side filter applies, only transactions with no category assignment are shown. The count and amounts match what the report shows for the Uncategorized bucket.
+**Expected (UX):** Note whether a brief flash of all transactions appears before the uncategorized filter applies. This is expected behavior given the SSR architecture but should be assessed for user impact.
+**Why human:** The server page does not read `searchParams`, so SSR renders all 50 transactions first. The filter is applied client-side after nuqs hydrates. Functional correctness is verified in code; the UX flash assessment requires a live browser.
 
 ---
 
 ## Gaps Summary
 
-No gaps found. All four success criteria are met by substantive, fully-wired implementations:
+No gaps remain. All five observable truths are met:
 
-- Category breakdown by chart and table: `spending-donut.tsx` and `category-breakdown.tsx` both receive real data from the server component.
-- MoM comparison: computed server-side from 6-month trend data and rendered with directional color indicators.
-- Date range filtering: implemented as month-by-month navigation (the scope implied by REPT-01/REPT-02 and the month-centric roadmap goal). The `shallow: false` nuqs option ensures each month navigation is a full server round-trip with new date bounds.
-- Transfer exclusion: `AND (o."isTransfer" = false OR o."isTransfer" IS NULL)` appears in both the category breakdown and monthly trend queries. The LEFT JOIN pattern ensures uncategorized transactions are bucketed, not dropped.
+1. Category breakdown by chart and table: both components render real server data.
+2. MoM comparison: computed server-side and rendered with directional color indicators.
+3. Date range filtering: month-by-month navigation via nuqs with full server round-trip.
+4. Transfer exclusion: SQL WHERE clause verified in both report queries.
+5. Uncategorized "View all" link (gap closed by Plan 03): `__uncategorized__` sentinel in href at `category-transactions.tsx:47`, OR Prisma clause at `transaction-query-service.ts:105-111`, full client-side chain wired through nuqs -> API route -> `buildWhereClause`.
 
-TypeScript check (`npx tsc --noEmit`) passes with no errors. All 4 phase commits (`5301512`, `2a957dd`, `d329075`, `0ab2c50`) exist in git history. recharts `^2.15.4` is installed in `package.json`.
+REPT-01 and REPT-02 are both satisfied with no orphaned requirements.
+
+The one remaining human verification item (initial-load flash on the transactions page) is a potential UX concern but does not block the phase goal — the filter applies correctly after hydration.
 
 ---
 
-_Verified: 2026-02-21_
+_Verified: 2026-02-22_
 _Verifier: Claude (gsd-verifier)_
