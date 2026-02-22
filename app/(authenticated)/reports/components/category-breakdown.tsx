@@ -112,16 +112,18 @@ export default function CategoryBreakdown({
 
                 {/* Inline transaction list when expanded */}
                 <div
-                  className="overflow-hidden transition-all duration-200"
-                  style={{ maxHeight: isExpanded ? "400px" : "0px" }}
+                  className="grid transition-[grid-template-rows] duration-200"
+                  style={{ gridTemplateRows: isExpanded ? "1fr" : "0fr" }}
                 >
-                  {isExpanded && (
-                    <CategoryTransactions
-                      categoryId={row.categoryId}
-                      monthStart={monthStart}
-                      monthEnd={monthEnd}
-                    />
-                  )}
+                  <div className="overflow-hidden">
+                    {isExpanded && (
+                      <CategoryTransactions
+                        categoryId={row.categoryId}
+                        monthStart={monthStart}
+                        monthEnd={monthEnd}
+                      />
+                    )}
+                  </div>
                 </div>
               </div>
             );
