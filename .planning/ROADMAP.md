@@ -139,7 +139,7 @@ Plans:
 **Plans**: 1 plan
 
 Plans:
-- [ ] 06-01-PLAN.md — Dead code removal, cache fix, SSR flash fix (Wave 1)
+- [ ] 06-01-PLAN.md — Delete orphaned files, remove TransferConfirmBanner, add revalidatePath('/reports'), fix SSR filter flash (Wave 1)
 
 ## Progress
 
