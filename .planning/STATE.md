@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-17)
 
 **Core value:** Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
-**Current focus:** Phase 5: Reporting
+**Current focus:** Phase 6: Tech Debt Cleanup
 
 ## Current Position
 
-Phase: 5 of 5 (Reporting)
-Plan: 2 of 2 in current phase
+Phase: 6 of 6 (Tech Debt Cleanup)
+Plan: 1 of 1 in current phase
 Status: Complete
-Last activity: 2026-02-22 — Completed 05-03-PLAN.md (gap closure: __uncategorized__ sentinel for View All link and transaction query service)
+Last activity: 2026-02-22 — Completed 06-01-PLAN.md (dead code removal, revalidatePath fix, SSR filter flash fix)
 
 Progress: [██████████] 100% (All phases complete)
 
@@ -47,6 +47,7 @@ Progress: [██████████] 100% (All phases complete)
 | Phase 05 P01 | 3 | 2 tasks | 6 files |
 | Phase 05 P02 | 2 | 2 tasks | 6 files |
 | Phase 05-reporting P03 | 1 | 1 tasks | 2 files |
+| Phase 06-tech-debt-cleanup P01 | 5 | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -152,6 +153,8 @@ Recent decisions affecting current work:
 - [Phase 05-02]: Prisma top-level OR with nested relation filters for uncategorized query (not OR inside overlay field)
 - [Phase 05-02]: undefined sentinel for no-expansion vs null for uncategorized expansion (null is valid categoryId in breakdown)
 - [Phase 05-reporting]: __uncategorized__ sentinel in URL distinguishes null category from no-filter; OR Prisma clause covers full uncategorized definition
+- [Phase 06-01]: nuqs/server createSearchParamsCache for SSR filtering — excludes datePreset (UI-only param); server uses dateFrom/dateTo
+- [Phase 06-01]: assignCategory calls revalidatePath('/reports') only — no /transactions revalidation (optimistic local state per Phase 04-03)
 
 ### Pending Todos
 
@@ -173,8 +176,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-22
-Stopped at: Completed 05-03-PLAN.md (gap closure: uncategorized sentinel fix)
+Stopped at: Completed 06-01-PLAN.md (dead code removal, revalidatePath fix, SSR filter flash fix)
 Resume file: none — all plans complete
 
-**Phase 5 complete (ALL PHASES COMPLETE):** 05-02 done — SpendingDonut (Recharts PieChart with per-category DB colors, absolute-positioned center total, side legend), MonthlyTrend (AreaChart with teal gradient, compact YAxis), CategoryBreakdown (interactive list with color dots, expand/collapse, inline transaction list via server action), CategoryTransactions (useEffect fetch, skeleton, View all link). All three charts wired into reports-page.tsx replacing placeholder slots. TypeScript clean, 5 files created, 1 modified.
+**Phase 5 complete:** 05-02 done — SpendingDonut (Recharts PieChart with per-category DB colors, absolute-positioned center total, side legend), MonthlyTrend (AreaChart with teal gradient, compact YAxis), CategoryBreakdown (interactive list with color dots, expand/collapse, inline transaction list via server action), CategoryTransactions (useEffect fetch, skeleton, View all link). All three charts wired into reports-page.tsx replacing placeholder slots. TypeScript clean, 5 files created, 1 modified.
 **Gap closure 05-03 done:** __uncategorized__ sentinel wired through reports View All link and transaction-query-service OR clause (overlay is null / overlay.categoryId is null). UAT gap closed.
+**Phase 6 complete (ALL PHASES COMPLETE):** 06-01 done — Deleted 4 orphaned files (currency.ts, use-media-query.ts, transaction-detail.tsx, transfer-confirm-banner.tsx), removed TransferConfirmBanner dead code (import + query + render), added revalidatePath('/reports') to assignCategory, created nuqs/server transactionSearchParamsCache, updated TransactionsPage to accept searchParams and filter SSR load. TypeScript clean.
