@@ -1,6 +1,5 @@
 import { getTransactions, getTransactionSummary } from "@/src/services/transactions/transaction-query-service";
 import TransactionList from "./components/transaction-list";
-import { TransferConfirmBanner } from "./components/transfer-confirm-banner";
 import SyncButton from "../dashboard/components/sync-button";
 import { prisma } from "@/src/lib/db";
 
@@ -75,19 +74,6 @@ export default async function TransactionsPage() {
     color: cat.color,
   }));
 
-  // Query pending transfer candidates (confidence >= 50% and < 80%, not yet approved)
-  const pendingTransfers = await prisma.transaction.findMany({
-    where: {
-      OR: [
-        { overlay: null },
-        { overlay: { isTransfer: false } },
-      ],
-      // This is a simplified query - in production would need to check confidence scores
-      // For now, just return empty array
-    },
-    take: 0,
-  });
-
   // Serialize BigInt values for client
   const serializedTransactions = transactions.map(serializeTransaction);
   const serializedSummary = {
@@ -98,13 +84,6 @@ export default async function TransactionsPage() {
 
   return (
     <div className="flex flex-col h-full">
-      {/* Transfer confirmation banner */}
-      {pendingTransfers.length > 0 && (
-        <div className="p-6 md:p-8 lg:p-10 pb-0 max-w-7xl mx-auto w-full">
-          <TransferConfirmBanner candidates={[]} />
-        </div>
-      )}
-
       {/* Empty state */}
       {serializedTransactions.length === 0 ? (
         <div className="flex-1 overflow-auto p-6 md:p-8 lg:p-10">
