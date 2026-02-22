@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-17)
 Phase: 5 of 5 (Reporting)
 Plan: 2 of 2 in current phase
 Status: Complete
-Last activity: 2026-02-21 — Completed 05-02-PLAN.md (donut chart, monthly trend area chart, category breakdown with inline transaction expand)
+Last activity: 2026-02-22 — Completed 05-03-PLAN.md (gap closure: __uncategorized__ sentinel for View All link and transaction query service)
 
 Progress: [██████████] 100% (All phases complete)
 
@@ -46,6 +46,7 @@ Progress: [██████████] 100% (All phases complete)
 | Phase 04-categorization P04 | 1 | 2 tasks | 3 files |
 | Phase 05 P01 | 3 | 2 tasks | 6 files |
 | Phase 05 P02 | 2 | 2 tasks | 6 files |
+| Phase 05-reporting P03 | 1 | 1 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -150,6 +151,7 @@ Recent decisions affecting current work:
 - [Phase 05-02]: Absolute-positioned div for donut center text avoids recharts Label bug
 - [Phase 05-02]: Prisma top-level OR with nested relation filters for uncategorized query (not OR inside overlay field)
 - [Phase 05-02]: undefined sentinel for no-expansion vs null for uncategorized expansion (null is valid categoryId in breakdown)
+- [Phase 05-reporting]: __uncategorized__ sentinel in URL distinguishes null category from no-filter; OR Prisma clause covers full uncategorized definition
 
 ### Pending Todos
 
@@ -170,8 +172,9 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-21
-Stopped at: Completed 05-02-PLAN.md (donut chart, monthly trend area chart, category breakdown with inline transaction expand)
+Last session: 2026-02-22
+Stopped at: Completed 05-03-PLAN.md (gap closure: uncategorized sentinel fix)
 Resume file: none — all plans complete
 
 **Phase 5 complete (ALL PHASES COMPLETE):** 05-02 done — SpendingDonut (Recharts PieChart with per-category DB colors, absolute-positioned center total, side legend), MonthlyTrend (AreaChart with teal gradient, compact YAxis), CategoryBreakdown (interactive list with color dots, expand/collapse, inline transaction list via server action), CategoryTransactions (useEffect fetch, skeleton, View all link). All three charts wired into reports-page.tsx replacing placeholder slots. TypeScript clean, 5 files created, 1 modified.
+**Gap closure 05-03 done:** __uncategorized__ sentinel wired through reports View All link and transaction-query-service OR clause (overlay is null / overlay.categoryId is null). UAT gap closed.
