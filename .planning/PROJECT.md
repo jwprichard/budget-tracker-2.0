@@ -2,7 +2,7 @@
 
 ## What This Is
 
-A personal budget tracking app that automatically imports bank transactions via Akahu (NZ banking API) and categorizes them. Built for a single user initially but architected to support multiple users later. Replaces manual spreadsheet tracking by automating data entry and providing clear visibility into spending.
+A personal budget tracking app that automatically imports bank transactions via Akahu (NZ banking API), categorizes them with priority-ordered rules, and provides monthly spending reports with category breakdowns. Built for a single user with Docker Compose local deployment. Replaces manual spreadsheet tracking with automated data flow and clear spending visibility.
 
 ## Core Value
 
@@ -12,53 +12,63 @@ Transactions flow in automatically from all bank accounts and get categorized wi
 
 ### Validated
 
-(None yet — ship to validate)
+- ✓ Automatic transaction import from 8+ bank accounts via Akahu — v1.0
+- ✓ Rules-based transaction categorization (e.g. "Countdown" = Groceries) — v1.0
+- ✓ Manual category assignment as fallback — v1.0
+- ✓ Multi-account view across all connected accounts — v1.0
+- ✓ Banking API abstraction layer (Akahu first, extensible to others) — v1.0
+- ✓ Account balances display — v1.0
+- ✓ Transaction list with search/filter — v1.0
+- ✓ Monthly spending breakdown by category — v1.0
+- ✓ Month-over-month spending comparison — v1.0
 
 ### Active
 
-- [ ] Automatic transaction import from 8+ bank accounts via Akahu
-- [ ] Rules-based transaction categorization (e.g. "Countdown" = Groceries)
-- [ ] Manual category assignment as fallback
-- [ ] Multi-account view across all connected accounts
-- [ ] Banking API abstraction layer (Akahu first, extensible to others)
-- [ ] Account balances display
-- [ ] Transaction list with search/filter
+(None — next milestone requirements to be defined via `/gsd:new-milestone`)
 
 ### Out of Scope
 
-- Monthly spending dashboards — v2 feature, after core import/categorization works
-- Trend charts and spending over time visualization — v2
-- Net worth tracking across accounts over time — v2
+- Trend charts and spending over time visualization — v2 candidate
+- Net worth tracking across accounts over time — v2 candidate
 - Auto-categorization via ML/AI — v2, start with rules-based
 - Smart category suggestions — v2, after rules-based is solid
-- Budget limits per category — v2
+- Budget limits per category — v2 candidate
 - Multi-user support — architecture supports it, but v1 is single-user
-- Mobile app — web-first
+- Mobile app — web-first, responsive design works well
 - Cloud deployment — local first, then self-hosted
 
 ## Context
 
-- User currently tracks budget manually in spreadsheets — main pain points are manual data entry and difficulty seeing the big picture
-- Akahu API keys already obtained and ready to use
-- 8+ bank accounts across multiple NZ institutions need connecting
-- Categorization strategy: start with rules-based (simplest), later add suggestions, then auto-categorization
-- Deployment path: local → self-hosted → eventually cloud
-- No tech stack preference — research should determine best fit
+Shipped v1.0 MVP with 7,062 LOC TypeScript across 181 files.
+Tech stack: Next.js 15, PostgreSQL 16, Prisma ORM, Tailwind CSS v3, Recharts, nuqs, TanStack Virtual, dnd-kit.
+Akahu banking integration with auto-sync, transfer detection, and deduplication.
+Mercury-inspired design system with dark/light mode.
+
+Known tech debt:
+- Akahu pagination not implemented for large initial syncs (may be incomplete for accounts with very long history)
 
 ## Constraints
 
-- **Banking API**: Akahu is NZ-only — API abstraction needed for future international support
-- **Single user first**: Auth can be simple initially but must be extensible
-- **Local-first**: Must run without cloud infrastructure for v1
+- **Banking API**: Akahu is NZ-only — API abstraction in place for future international support
+- **Single user first**: NextAuth v5 with auto-login scaffolding, extensible to multi-user
+- **Local-first**: Runs via Docker Compose, no cloud infrastructure required
 
 ## Key Decisions
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Rules-based categorization first | Simplest to implement, user defines exact rules | — Pending |
-| Akahu as first banking integration | User is in NZ, already has API keys | — Pending |
-| Local deployment for v1 | Simplest path to usable product | — Pending |
-| Banking API abstraction layer | Future-proofs for multiple banking APIs | — Pending |
+| Rules-based categorization first | Simplest to implement, user defines exact rules | ✓ Good — covers NZ merchant patterns well |
+| Akahu as first banking integration | User is in NZ, already has API keys | ✓ Good — 8+ accounts connected |
+| Local deployment for v1 | Simplest path to usable product | ✓ Good — single Docker Compose command |
+| Banking API abstraction layer | Future-proofs for multiple banking APIs | ✓ Good — IBankingProvider interface clean |
+| Next.js 15 + PostgreSQL 16 | Modern React with reliable database | ✓ Good — stable foundation |
+| Tailwind CSS v3 (not v4) | v3 has stable config format, v4 too new | ✓ Good — no issues |
+| Integer cents (BigInt) for money | Prevents float arithmetic errors | ✓ Good — zero rounding bugs |
+| TransactionOverlay for immutability | Preserves bank data, user edits separate | ✓ Good — clean separation |
+| Flat category list (no hierarchy) | Simpler UX, hierarchy not needed for v1 | ✓ Good — sufficient for NZ spending |
+| TanStack Virtual for transaction list | Handles thousands of rows efficiently | ⚠️ Revisit — complex, required 5 gap-closure plans |
+| Recharts for charts | Familiar, good enough for v1 | ⚠️ Revisit — PieChart Label bug required workaround |
+| nuqs for URL state | Type-safe URL params with throttle | ✓ Good — clean filter persistence |
 
 ---
-*Last updated: 2026-02-17 after initialization*
+*Last updated: 2026-02-22 after v1.0 milestone*
