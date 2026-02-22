@@ -17,6 +17,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 3: Transaction Management** - Display, search, and manage imported transactions (completed 2026-02-19)
 - [x] **Phase 4: Categorization** - Rules-based auto-categorization with manual override (completed 2026-02-19)
 - [x] **Phase 5: Reporting** - Monthly spending breakdown and insights (completed 2026-02-20)
+- [ ] **Phase 6: Tech Debt Cleanup** - Remove dead code, fix cache invalidation, clean orphaned files
 
 ## Phase Details
 
@@ -125,10 +126,25 @@ Plans:
 - [ ] 05-02-PLAN.md — Charts + category breakdown (Wave 2)
 - [ ] 05-03-PLAN.md — Gap closure: fix uncategorized "View all" link filtering (Wave 3)
 
+### Phase 6: Tech Debt Cleanup
+**Goal**: Remove dead code, orphaned files, and fix minor integration issues identified by v1.0 milestone audit
+**Depends on**: Phase 5
+**Requirements**: None (all requirements already satisfied — this is cleanup only)
+**Gap Closure**: Closes integration gaps from v1.0 audit
+**Success Criteria** (what must be TRUE):
+  1. No orphaned/dead files remain (currency.ts, transaction-detail.tsx, use-media-query.ts removed)
+  2. TransferConfirmBanner dead code removed
+  3. assignCategory calls revalidatePath('/reports') for cross-page cache consistency
+  4. SSR initial load respects searchParams to prevent unfiltered flash
+**Plans**: 1 plan
+
+Plans:
+- [ ] 06-01-PLAN.md — Dead code removal, cache fix, SSR flash fix (Wave 1)
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
+Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5 -> 6
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -137,3 +153,4 @@ Phases execute in numeric order: 1 -> 2 -> 3 -> 4 -> 5
 | 3. Transaction Management | 7/8 | Complete    | 2026-02-19 |
 | 4. Categorization | 3/4 | In Progress | - |
 | 5. Reporting | 3/3 | Complete   | 2026-02-22 |
+| 6. Tech Debt Cleanup | 0/1 | Not started | - |

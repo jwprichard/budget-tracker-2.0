@@ -9,21 +9,21 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Banking Integration
 
-- [ ] **BANK-01**: App connects to Akahu via single-app mode (app token + user token from environment config)
-- [ ] **BANK-02**: App auto-imports transactions from all connected accounts on a schedule
-- [ ] **BANK-03**: User can view current balance for each connected account
-- [ ] **BANK-04**: User can see sync status and last sync time per account
-- [ ] **BANK-05**: User can manually trigger a sync for any account
+- [x] **BANK-01**: App connects to Akahu via single-app mode (app token + user token from environment config)
+- [x] **BANK-02**: App auto-imports transactions from all connected accounts on a schedule
+- [x] **BANK-03**: User can view current balance for each connected account
+- [x] **BANK-04**: User can see sync status and last sync time per account
+- [x] **BANK-05**: User can manually trigger a sync for any account
 
 ### Transaction Management
 
 - [x] **TXNS-01**: User can view a list of all transactions across accounts
 - [x] **TXNS-02**: User can search transactions by merchant name, amount, or date range
-- [ ] **TXNS-03**: User can filter transactions by account, category, or date range
-- [ ] **TXNS-04**: User can manually add a transaction (for cash purchases, etc.)
-- [ ] **TXNS-05**: User can edit notes on a transaction
-- [ ] **TXNS-06**: App deduplicates transactions during import (no double-counting)
-- [ ] **TXNS-07**: App detects transfers between user's own accounts and excludes from spending
+- [x] **TXNS-03**: User can filter transactions by account, category, or date range
+- ~~**TXNS-04**: User can manually add a transaction~~ *(Removed — all transactions from bank sync)*
+- [x] **TXNS-05**: User can edit notes on a transaction
+- [x] **TXNS-06**: App deduplicates transactions during import (no double-counting)
+- [x] **TXNS-07**: App detects transfers between user's own accounts and excludes from spending
 
 ### Categorization
 
@@ -41,11 +41,11 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FNDN-01**: App runs locally via Docker Compose (one command to start)
-- [ ] **FNDN-02**: All money stored as integer cents with decimal.js arithmetic
-- [ ] **FNDN-03**: Banking API abstraction layer (Akahu adapter, extensible interface)
-- [ ] **FNDN-04**: Single-user authentication (simple login, extensible to multi-user)
-- [ ] **FNDN-05**: Transactions stored as immutable records with user overlay for modifications
+- [x] **FNDN-01**: App runs locally via Docker Compose (one command to start)
+- [x] **FNDN-02**: All money stored as integer cents with decimal.js arithmetic
+- [x] **FNDN-03**: Banking API abstraction layer (Akahu adapter, extensible interface)
+- [x] **FNDN-04**: Single-user authentication (simple login, extensible to multi-user)
+- [x] **FNDN-05**: Transactions stored as immutable records with user overlay for modifications
 
 ## v2 Requirements
 
@@ -96,23 +96,23 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FNDN-01 | Phase 1 | Pending |
-| FNDN-02 | Phase 1 | Pending |
-| FNDN-03 | Phase 1 | Pending |
-| FNDN-04 | Phase 1 | Pending |
-| FNDN-05 | Phase 1 | Pending |
-| BANK-01 | Phase 2 | Pending |
-| BANK-02 | Phase 2 | Pending |
-| BANK-03 | Phase 2 | Pending |
-| BANK-04 | Phase 2 | Pending |
-| BANK-05 | Phase 2 | Pending |
+| FNDN-01 | Phase 1 | Complete |
+| FNDN-02 | Phase 1 | Complete |
+| FNDN-03 | Phase 1 | Complete |
+| FNDN-04 | Phase 1 | Complete |
+| FNDN-05 | Phase 1 | Complete |
+| BANK-01 | Phase 2 | Complete |
+| BANK-02 | Phase 2 | Complete |
+| BANK-03 | Phase 2 | Complete |
+| BANK-04 | Phase 2 | Complete |
+| BANK-05 | Phase 2 | Complete |
 | TXNS-01 | Phase 3 | Complete |
 | TXNS-02 | Phase 3 | Complete |
-| TXNS-03 | Phase 3 | Pending |
-| TXNS-04 | Phase 3 | Pending |
-| TXNS-05 | Phase 3 | Pending |
-| TXNS-06 | Phase 3 | Pending |
-| TXNS-07 | Phase 3 | Pending |
+| TXNS-03 | Phase 3 | Complete |
+| TXNS-04 | — | Removed |
+| TXNS-05 | Phase 3 | Complete |
+| TXNS-06 | Phase 3 | Complete |
+| TXNS-07 | Phase 3 | Complete |
 | CATG-01 | Phase 4 | Complete |
 | CATG-02 | Phase 4 | Complete |
 | CATG-03 | Phase 4 | Complete |
@@ -123,10 +123,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 | REPT-02 | Phase 5 | Complete |
 
 **Coverage:**
-- v1 requirements: 25 total
-- Mapped to phases: 25
-- Unmapped: 0
+- v1 requirements: 24 total (TXNS-04 removed)
+- Satisfied: 24
+- Phase 6 (Tech Debt Cleanup): No new requirements — addresses integration gaps only
+
+**Deferred to v2:**
+- Akahu pagination for large initial syncs (tech debt from Phase 2)
 
 ---
 *Requirements defined: 2026-02-17*
-*Last updated: 2026-02-17 after roadmap creation*
+*Last updated: 2026-02-22 after gap closure planning*
