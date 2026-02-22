@@ -8,6 +8,7 @@
  */
 
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/src/lib/db";
 
 // Validation schema for note updates
@@ -129,7 +130,8 @@ export async function toggleTransferStatus(data: {
  *
  * Upserts TransactionOverlay with new categoryId. Preserves other overlay fields.
  * Pass null to clear the category (show as Uncategorized).
- * Does NOT call revalidatePath — UI updates optimistically via local state.
+ * Calls revalidatePath('/reports') after successful upsert for cross-page cache consistency.
+ * Transactions page updates optimistically via local state (no revalidatePath needed there).
  *
  * @param data - Transaction ID and category ID (or null to clear)
  * @returns Success result or error
@@ -155,6 +157,9 @@ export async function assignCategory(data: {
         categoryId: validated.categoryId,
       },
     });
+
+    // Revalidate reports page so category breakdown reflects new assignment
+    revalidatePath('/reports');
 
     return { success: true };
   } catch (error) {

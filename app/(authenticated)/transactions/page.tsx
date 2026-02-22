@@ -2,6 +2,7 @@ import { getTransactions, getTransactionSummary } from "@/src/services/transacti
 import TransactionList from "./components/transaction-list";
 import SyncButton from "../dashboard/components/sync-button";
 import { prisma } from "@/src/lib/db";
+import { transactionSearchParamsCache } from "@/src/lib/transaction-search-params";
 
 // Force dynamic rendering (don't pre-render at build time)
 export const dynamic = "force-dynamic";
@@ -25,14 +26,31 @@ function serializeTransaction(transaction: any) {
   };
 }
 
-export default async function TransactionsPage() {
-  // Fetch initial transactions (first page)
+export default async function TransactionsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[]>>;
+}) {
+  const params = await transactionSearchParamsCache.parse(searchParams);
+
+  // Fetch initial transactions (first page), filtered by URL search params
   const { transactions, hasMore } = await getTransactions({
     pageSize: 50,
+    search: params.search || undefined,
+    accountIds: params.accounts.length > 0 ? params.accounts : undefined,
+    dateFrom: params.dateFrom ?? undefined,
+    dateTo: params.dateTo ?? undefined,
+    categoryId: params.categoryId || undefined,
   });
 
-  // Fetch summary
-  const summary = await getTransactionSummary({});
+  // Fetch summary with the same filters so summary bar matches displayed transactions
+  const summary = await getTransactionSummary({
+    search: params.search || undefined,
+    accountIds: params.accounts.length > 0 ? params.accounts : undefined,
+    dateFrom: params.dateFrom ?? undefined,
+    dateTo: params.dateTo ?? undefined,
+    categoryId: params.categoryId || undefined,
+  });
 
   // Get all accounts for filter dropdown
   const rawAccounts = await prisma.account.findMany({
