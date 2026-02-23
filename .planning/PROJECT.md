@@ -1,12 +1,22 @@
-# Budget Tracker
+# Budjet
 
 ## What This Is
 
-A personal budget tracking app that automatically imports bank transactions via Akahu (NZ banking API), categorizes them with priority-ordered rules, and provides monthly spending reports with category breakdowns. Built for a single user with Docker Compose local deployment. Replaces manual spreadsheet tracking with automated data flow and clear spending visibility.
+A personal financial confidence engine that automatically imports bank transactions via Akahu (NZ banking API), detects recurring patterns and income cadence, calculates cashflow protection windows, and provides stability-aware spending insights. Built for a single user with Docker Compose local deployment. Evolving from manual spreadsheet replacement toward automated financial awareness.
 
 ## Core Value
 
-Transactions flow in automatically from all bank accounts and get categorized without manual data entry.
+Transactions flow in automatically, get intelligently categorized, and the system understands your financial rhythm well enough to tell you what's safe to spend.
+
+## Current Milestone: v2.0 Foundational Intelligence Engines
+
+**Goal:** Build the 4 backend engines that transform Budjet from a transaction tracker into a financial confidence system.
+
+**Target features:**
+- Recurring & Income Pattern Detection Engine (auto-detect bills, subscriptions, income cadence)
+- Cashflow Window & Protection Engine (dynamic "today → next payday" protection calculation)
+- Auto-Categorisation Engine (system-defined categories with essential/discretionary tagging)
+- Stability State Engine (translate financial math into emotional state indicator)
 
 ## Requirements
 
@@ -24,16 +34,24 @@ Transactions flow in automatically from all bank accounts and get categorized wi
 
 ### Active
 
-(None — next milestone requirements to be defined via `/gsd:new-milestone`)
+- [ ] Recurring & income pattern detection (auto-detect from transaction history)
+- [ ] Cashflow window & protection calculation (today → next payday)
+- [ ] System-defined category model with essential/discretionary tagging
+- [ ] Stability state engine with minimal UI indicator
 
 ### Out of Scope
 
-- Trend charts and spending over time visualization — v2 candidate
-- Net worth tracking across accounts over time — v2 candidate
-- Auto-categorization via ML/AI — v2, start with rules-based
-- Smart category suggestions — v2, after rules-based is solid
-- Budget limits per category — v2 candidate
-- Multi-user support — architecture supports it, but v1 is single-user
+- Safe-to-Spend hero metric — v2.1, depends on v2.0 engines
+- Essentials Protected indicators — v2.1, depends on v2.0 engines
+- Safe Zone Builder — v2.1+
+- What-If simulator — v2.1+
+- Intelligent nudges / coaching — v2.1+
+- Confidence score — v2.1+
+- Trend charts and spending over time visualization — future
+- Net worth tracking across accounts over time — future
+- ML/AI categorization — future, system categories + rules sufficient
+- Budget limits per category — future
+- Multi-user support — architecture supports it, but single-user for now
 - Mobile app — web-first, responsive design works well
 - Cloud deployment — local first, then self-hosted
 
@@ -44,8 +62,11 @@ Tech stack: Next.js 15, PostgreSQL 16, Prisma ORM, Tailwind CSS v3, Recharts, nu
 Akahu banking integration with auto-sync, transfer detection, and deduplication.
 Mercury-inspired design system with dark/light mode.
 
+v2.0 design philosophy: Automation over configuration. Protection over precision. Clarity over completeness. Emotional confidence over financial modelling.
+
 Known tech debt:
 - Akahu pagination not implemented for large initial syncs (may be incomplete for accounts with very long history)
+- Category model rethink needed: moving from user-created flat categories to system-defined categories with essential/discretionary tagging
 
 ## Constraints
 
@@ -65,10 +86,14 @@ Known tech debt:
 | Tailwind CSS v3 (not v4) | v3 has stable config format, v4 too new | ✓ Good — no issues |
 | Integer cents (BigInt) for money | Prevents float arithmetic errors | ✓ Good — zero rounding bugs |
 | TransactionOverlay for immutability | Preserves bank data, user edits separate | ✓ Good — clean separation |
-| Flat category list (no hierarchy) | Simpler UX, hierarchy not needed for v1 | ✓ Good — sufficient for NZ spending |
+| Flat category list (no hierarchy) | Simpler UX, hierarchy not needed for v1 | ⚠️ Revisit — v2.0 moves to system-defined categories with essential/discretionary tagging |
 | TanStack Virtual for transaction list | Handles thousands of rows efficiently | ⚠️ Revisit — complex, required 5 gap-closure plans |
 | Recharts for charts | Familiar, good enough for v1 | ⚠️ Revisit — PieChart Label bug required workaround |
 | nuqs for URL state | Type-safe URL params with throttle | ✓ Good — clean filter persistence |
 
+| System-defined categories for v2.0 | User-created categories replaced with system categories + essential/discretionary tagging | — Pending |
+| Auto-only pattern detection | No manual user input for recurring detection — fully automatic | — Pending |
+| Engines-first architecture | Build 4 backend engines before user-facing features (Safe-to-Spend etc.) | — Pending |
+
 ---
-*Last updated: 2026-02-22 after v1.0 milestone*
+*Last updated: 2026-02-23 after v2.0 milestone start*
